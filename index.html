@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -255,7 +255,7 @@
             0%, 100% { box-shadow: 0 0 22px rgba(220,38,38,0.95); }
             50% { box-shadow: 0 0 42px rgba(220,38,38,1); }
         }
-        #robotBody .eye-bar { animation: eyeIdle 3.4s ease-in-out infinite; }
+        #robotBody .eye-bar { opacity: 0.25; transition: opacity 0.25s ease, fill 0.25s ease; }
         #robotBody .core { animation: coreIdle 2.5s ease-in-out infinite; }
         #robotBody .halo-ring { transform-origin: 120px 250px; animation: haloSpin 36s linear infinite; }
         #robotBody .head-group { transform-box: view-box; transform-origin: 120px 104px; transition: transform 0.4s ease; }
@@ -660,95 +660,186 @@
                 <defs>
                     <linearGradient id="goldBody" x1="0" y1="0" x2="1" y2="1">
                         <stop offset="0%" stop-color="#FFF7D1"/>
-                        <stop offset="38%" stop-color="#FFC72C"/>
-                        <stop offset="100%" stop-color="#A86E00"/>
+                        <stop offset="35%" stop-color="#FFC72C"/>
+                        <stop offset="78%" stop-color="#D49506"/>
+                        <stop offset="100%" stop-color="#8F5E00"/>
                     </linearGradient>
                     <linearGradient id="goldArmor" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stop-color="#FFE694"/>
-                        <stop offset="55%" stop-color="#F5B816"/>
-                        <stop offset="100%" stop-color="#8A5800"/>
+                        <stop offset="0%" stop-color="#FFF0B3"/>
+                        <stop offset="48%" stop-color="#F7BA16"/>
+                        <stop offset="100%" stop-color="#7D4E00"/>
+                    </linearGradient>
+                    <linearGradient id="goldPanel" x1="0" y1="0" x2="1" y2="0">
+                        <stop offset="0%" stop-color="#FFE680"/>
+                        <stop offset="50%" stop-color="#F2B012"/>
+                        <stop offset="100%" stop-color="#A66D00"/>
                     </linearGradient>
                     <linearGradient id="goldDark" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stop-color="#C9920A"/>
-                        <stop offset="100%" stop-color="#5E3E00"/>
+                        <stop offset="0%" stop-color="#B87E04"/>
+                        <stop offset="100%" stop-color="#4A2E00"/>
                     </linearGradient>
                     <linearGradient id="goldLimb" x1="0" y1="0" x2="1" y2="0">
-                        <stop offset="0%" stop-color="#FFE89C"/>
-                        <stop offset="50%" stop-color="#FFC72C"/>
-                        <stop offset="100%" stop-color="#8F5C00"/>
+                        <stop offset="0%" stop-color="#FFF2BD"/>
+                        <stop offset="35%" stop-color="#FFC72C"/>
+                        <stop offset="75%" stop-color="#C98A06"/>
+                        <stop offset="100%" stop-color="#6E4600"/>
                     </linearGradient>
-                    <radialGradient id="coreGrad">
+                    <linearGradient id="jointMetal" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#64748B"/>
+                        <stop offset="50%" stop-color="#334155"/>
+                        <stop offset="100%" stop-color="#0F172A"/>
+                    </linearGradient>
+                    <radialGradient id="pelvisCoreGrad">
                         <stop offset="0%" stop-color="#FFFFFF"/>
-                        <stop offset="35%" stop-color="#00E5FF"/>
-                        <stop offset="75%" stop-color="#FFC72C" stop-opacity="0.65"/>
-                        <stop offset="100%" stop-color="#FF8A00" stop-opacity="0"/>
+                        <stop offset="45%" stop-color="#00E5FF"/>
+                        <stop offset="85%" stop-color="#0284C7"/>
+                        <stop offset="100%" stop-color="#0C4A6E"/>
                     </radialGradient>
-                    <radialGradient id="visorGrad">
-                        <stop offset="0%" stop-color="#2B1E00"/>
-                        <stop offset="100%" stop-color="#0B0914"/>
-                    </radialGradient>
+                    <linearGradient id="visorGrad" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#4A3C18"/>
+                        <stop offset="45%" stop-color="#29200C"/>
+                        <stop offset="100%" stop-color="#0E0B05"/>
+                    </linearGradient>
                     <radialGradient id="floorGlow">
-                        <stop offset="0%" stop-color="#FFC72C" stop-opacity="0.55"/>
+                        <stop offset="0%" stop-color="#FFC72C" stop-opacity="0.45"/>
                         <stop offset="100%" stop-color="#FFC72C" stop-opacity="0"/>
                     </radialGradient>
-                    <linearGradient id="letterG" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stop-color="#FFFDF0"/>
-                        <stop offset="55%" stop-color="#FFD24D"/>
-                        <stop offset="100%" stop-color="#B87E00"/>
-                    </linearGradient>
                 </defs>
-                <ellipse cx="120" cy="474" rx="88" ry="16" fill="url(#floorGlow)"/>
-                <circle class="halo-ring" cx="120" cy="252" r="116" fill="none" stroke="#FFD24D" stroke-width="1.5" stroke-dasharray="6 10" opacity="0.5"/>
-                <circle cx="120" cy="252" r="106" fill="none" stroke="#00e5ff" stroke-width="0.9" stroke-dasharray="2 9" opacity="0.32"/>
-                <path d="M85 256 L112 256 L109 342 L88 342 Z" fill="url(#goldLimb)" stroke="#7A5200" stroke-width="2"/>
-                <path d="M128 256 L155 256 L152 342 L131 342 Z" fill="url(#goldLimb)" stroke="#7A5200" stroke-width="2"/>
-                <polygon points="87,338 110,338 107,356 90,356" fill="url(#goldArmor)" stroke="#6B4A00" stroke-width="1.8"/>
-                <polygon points="130,338 153,338 150,356 133,356" fill="url(#goldArmor)" stroke="#6B4A00" stroke-width="1.8"/>
-                <path d="M89 356 L108 356 L105 436 L91 436 Z" fill="url(#goldLimb)" stroke="#7A5200" stroke-width="2"/>
-                <path d="M132 356 L151 356 L149 436 L135 436 Z" fill="url(#goldLimb)" stroke="#7A5200" stroke-width="2"/>
-                <path d="M78 436 L110 436 L114 460 L75 460 Q72 446 78 436 Z" fill="url(#goldDark)" stroke="#5C3F00" stroke-width="2"/>
-                <path d="M130 436 L162 436 Q168 446 165 460 L126 460 Z" fill="url(#goldDark)" stroke="#5C3F00" stroke-width="2"/>
-                <path d="M84 226 L156 226 L146 258 L94 258 Z" fill="url(#goldArmor)" stroke="#7A5200" stroke-width="2.2"/>
-                <circle cx="120" cy="242" r="7" fill="#00e5ff" opacity="0.85"/>
-                <path d="M68 128 L120 116 L172 128 L158 204 L144 228 L96 228 L82 204 Z" fill="url(#goldBody)" stroke="#7A5200" stroke-width="2.6"/>
-                <path d="M78 138 L116 146 L112 188 L82 182 Z" fill="url(#goldArmor)" stroke="#8A6400" stroke-width="1.6" opacity="0.88"/>
-                <path d="M162 138 L124 146 L128 188 L158 182 Z" fill="url(#goldArmor)" stroke="#8A6400" stroke-width="1.6" opacity="0.88"/>
-                <path d="M98 194 L142 194 L139 204 L101 204 Z" fill="url(#goldDark)" opacity="0.7"/>
-                <path d="M101 209 L139 209 L137 219 L103 219 Z" fill="url(#goldDark)" opacity="0.7"/>
-                <text x="120" y="144" text-anchor="middle"
-                      font-family="'Arial Black', 'Segoe UI Black', 'Helvetica Neue', sans-serif"
-                      font-weight="900" font-size="26"
-                      fill="url(#letterG)"
-                      stroke="#5C3F00" stroke-width="1.5"
-                      paint-order="stroke"
-                      style="filter: drop-shadow(0 0 8px rgba(255,199,44,0.95));">G</text>
-                <circle class="core" cx="120" cy="181" r="22" fill="url(#coreGrad)"/>
-                <circle cx="120" cy="181" r="19" fill="none" stroke="#FFE066" stroke-width="2" opacity="0.85"/>
+
+                <!-- Ambient Orbital Rings -->
+                <ellipse cx="120" cy="482" rx="88" ry="14" fill="url(#floorGlow)"/>
+                <circle class="halo-ring" cx="120" cy="248" r="118" fill="none" stroke="#FFD24D" stroke-width="1.2" stroke-dasharray="5 9" opacity="0.42"/>
+                <ellipse cx="120" cy="240" rx="145" ry="72" transform="rotate(-18 120 240)" fill="none" stroke="#93C5FD" stroke-width="0.9" opacity="0.28"/>
+                <ellipse cx="120" cy="240" rx="125" ry="56" transform="rotate(-18 120 240)" fill="none" stroke="#00E5FF" stroke-width="0.8" stroke-dasharray="3 7" opacity="0.32"/>
+
+                <!-- LEGS (Detailed segmented armor with dark hip sockets, knee joints, and glowing cyan thigh accents) -->
+                <g class="legs-group">
+                    <!-- Dark mechanical hip joints -->
+                    <ellipse cx="97" cy="264" rx="13" ry="11" fill="url(#jointMetal)" stroke="#090D16" stroke-width="1.8"/>
+                    <ellipse cx="143" cy="264" rx="13" ry="11" fill="url(#jointMetal)" stroke="#090D16" stroke-width="1.8"/>
+
+                    <!-- Left Thigh -->
+                    <path d="M81 268 L113 272 L110 356 L84 356 Z" fill="url(#goldLimb)" stroke="#1E1404" stroke-width="2" stroke-linejoin="round"/>
+                    <path d="M97 271 L95 355" stroke="#5C3D00" stroke-width="1.5"/>
+                    <path d="M81 286 L84 289 L84 306 L81 303 Z" fill="#00E5FF" stroke="#0E7490" stroke-width="0.8"/>
+
+                    <!-- Right Thigh -->
+                    <path d="M127 272 L159 268 L156 356 L130 356 Z" fill="url(#goldLimb)" stroke="#1E1404" stroke-width="2" stroke-linejoin="round"/>
+                    <path d="M143 271 L145 355" stroke="#5C3D00" stroke-width="1.5"/>
+                    <path d="M159 286 L156 289 L156 306 L159 303 Z" fill="#00E5FF" stroke="#0E7490" stroke-width="0.8"/>
+
+                    <!-- Knee Armor & Dark Joint Backing -->
+                    <rect x="85" y="352" width="24" height="18" rx="4" fill="url(#jointMetal)" stroke="#090D16" stroke-width="1.8"/>
+                    <polygon points="88,354 106,354 104,368 90,368" fill="url(#goldArmor)" stroke="#1E1404" stroke-width="1.6"/>
+                    <rect x="131" y="352" width="24" height="18" rx="4" fill="url(#jointMetal)" stroke="#090D16" stroke-width="1.8"/>
+                    <polygon points="134,354 152,354 150,368 136,368" fill="url(#goldArmor)" stroke="#1E1404" stroke-width="1.6"/>
+
+                    <!-- Lower Shins -->
+                    <path d="M85 370 L109 370 L106 448 L88 448 Z" fill="url(#goldLimb)" stroke="#1E1404" stroke-width="2"/>
+                    <line x1="97" y1="371" x2="97" y2="447" stroke="#5C3D00" stroke-width="1.3"/>
+                    <path d="M131 370 L155 370 L152 448 L134 448 Z" fill="url(#goldLimb)" stroke="#1E1404" stroke-width="2"/>
+                    <line x1="143" y1="371" x2="143" y2="447" stroke="#5C3D00" stroke-width="1.3"/>
+
+                    <!-- Armored Boots -->
+                    <path d="M77 448 L109 448 L113 472 L73 472 Q70 458 77 448 Z" fill="url(#goldDark)" stroke="#1E1404" stroke-width="2"/>
+                    <path d="M131 448 L163 448 Q170 458 167 472 L127 472 Z" fill="url(#goldDark)" stroke="#1E1404" stroke-width="2"/>
+                </g>
+
+                <!-- WAIST & PELVIS (Segmented dark waist ribs + trapezoidal pelvis with glowing cyan core) -->
+                <rect x="94" y="218" width="52" height="12" rx="3" fill="url(#jointMetal)" stroke="#090D16" stroke-width="1.8"/>
+                <line x1="95" y1="224" x2="145" y2="224" stroke="#64748B" stroke-width="1"/>
+                <path d="M84 230 L156 230 L146 266 L130 274 L110 274 L94 266 Z" fill="url(#goldArmor)" stroke="#1E1404" stroke-width="2.2" stroke-linejoin="round"/>
+                <path d="M86 235 L103 248 L96 265" fill="none" stroke="#5C3D00" stroke-width="1.5"/>
+                <path d="M154 235 L137 248 L144 265" fill="none" stroke="#5C3D00" stroke-width="1.5"/>
+                <circle class="core" cx="120" cy="251" r="10.5" fill="url(#pelvisCoreGrad)" stroke="#0E7490" stroke-width="1.8"/>
+                <circle cx="120" cy="251" r="13" fill="none" stroke="#00E5FF" stroke-width="0.9" opacity="0.65"/>
+
+                <!-- TORSO (Sculpted chest armor, collar sensor medallion, recessed chest ring for mic, segmented abdominal plates) -->
+                <path d="M68 124 L94 114 L146 114 L172 124 L158 196 L146 218 L94 218 L82 196 Z" fill="url(#goldBody)" stroke="#1E1404" stroke-width="2.4" stroke-linejoin="round"/>
+                <!-- Upper Collar Medallion -->
+                <circle cx="120" cy="129" r="9.5" fill="url(#goldArmor)" stroke="#1E1404" stroke-width="1.8"/>
+                <circle cx="120" cy="129" r="5.5" fill="url(#goldDark)" stroke="#FFF0B3" stroke-width="1"/>
+                <!-- Sculpted Pectoral Armor Plates -->
+                <path d="M74 134 L110 144 L112 174 L80 168 Z" fill="url(#goldPanel)" stroke="#1E1404" stroke-width="1.7" stroke-linejoin="round"/>
+                <path d="M166 134 L130 144 L128 174 L160 168 Z" fill="url(#goldPanel)" stroke="#1E1404" stroke-width="1.7" stroke-linejoin="round"/>
+                <!-- Abdominal Segmented Armor Plates -->
+                <path d="M86 196 L154 196 L150 207 L90 207 Z" fill="url(#goldArmor)" stroke="#1E1404" stroke-width="1.6"/>
+                <path d="M90 207 L150 207 L146 218 L94 218 Z" fill="url(#goldPanel)" stroke="#1E1404" stroke-width="1.6"/>
+                <line x1="120" y1="196" x2="120" y2="218" stroke="#5C3D00" stroke-width="1.4"/>
+                <!-- Recessed Circular Chest Housing (aligns directly behind #micBtn at top: 36.2%) -->
+                <circle cx="120" cy="181" r="24.5" fill="url(#goldDark)" stroke="#1E1404" stroke-width="2"/>
+                <circle cx="120" cy="181" r="20.5" fill="url(#goldArmor)" stroke="#FFF0B3" stroke-width="1.4"/>
+
+                <!-- LEFT ARM (Rounded shoulder pauldron, faceted bicep, dark elbow joint, pointed gauntlet with glowing cyan stripe, articulated hand) -->
                 <g class="arm-left">
-                    <path d="M40 132 Q46 112 68 118 L72 146 L42 146 Z" fill="url(#goldArmor)" stroke="#6B4A00" stroke-width="2"/>
-                    <rect x="46" y="146" width="18" height="58" rx="8" fill="url(#goldLimb)" stroke="#7A5200" stroke-width="2"/>
-                    <circle cx="55" cy="208" r="9" fill="url(#goldDark)" stroke="#5C3F00" stroke-width="1.8"/>
-                    <path d="M46 214 L64 214 L62 272 L48 272 Z" fill="url(#goldLimb)" stroke="#7A5200" stroke-width="2"/>
-                    <path d="M47 272 L63 272 L65 294 L57 298 L46 292 Z" fill="url(#goldArmor)" stroke="#6B4A00" stroke-width="1.8"/>
+                    <rect x="61" y="124" width="9" height="18" rx="3" fill="url(#jointMetal)" stroke="#090D16" stroke-width="1.5"/>
+                    <path d="M38 134 Q38 113 62 115 L64 146 L38 146 Z" fill="url(#goldArmor)" stroke="#1E1404" stroke-width="2" stroke-linejoin="round"/>
+                    <line x1="39" y1="138" x2="63" y2="138" stroke="#5C3D00" stroke-width="1.3"/>
+                    <path d="M41 146 L61 146 L59 196 L43 196 Z" fill="url(#goldLimb)" stroke="#1E1404" stroke-width="2"/>
+                    <line x1="51" y1="147" x2="51" y2="195" stroke="#5C3D00" stroke-width="1.3"/>
+                    <ellipse cx="51" cy="204" rx="9.5" ry="9" fill="url(#jointMetal)" stroke="#090D16" stroke-width="1.8"/>
+                    <line x1="42" y1="204" x2="60" y2="204" stroke="#94A3B8" stroke-width="1.3"/>
+                    <path d="M36 189 L42 208 L61 208 L59 266 L42 266 L36 226 Z" fill="url(#goldLimb)" stroke="#1E1404" stroke-width="2" stroke-linejoin="round"/>
+                    <line x1="50" y1="209" x2="50" y2="265" stroke="#5C3D00" stroke-width="1.3"/>
+                    <polygon points="39,243 53,237 53,241 40,247" fill="#00E5FF" stroke="#0E7490" stroke-width="0.6"/>
+                    <rect x="44" y="266" width="13" height="6" rx="2" fill="url(#jointMetal)" stroke="#090D16" stroke-width="1.4"/>
+                    <path d="M41 272 L59 272 L61 286 L54 294 L42 290 Z" fill="url(#goldArmor)" stroke="#1E1404" stroke-width="1.7"/>
+                    <path d="M58 276 L64 284 L60 289 L56 283 Z" fill="url(#goldLimb)" stroke="#1E1404" stroke-width="1.4"/>
+                    <path d="M41 288 L39 300 L44 303 L47 291 Z" fill="url(#goldLimb)" stroke="#1E1404" stroke-width="1.4"/>
+                    <path d="M47 291 L46 303 L52 304 L53 292 Z" fill="url(#goldLimb)" stroke="#1E1404" stroke-width="1.4"/>
                 </g>
+
+                <!-- RIGHT ARM (Mirrored shoulder pauldron, faceted bicep, dark elbow joint, pointed gauntlet with cyan stripe, articulated hand) -->
                 <g class="arm-right">
-                    <path d="M200 132 Q194 112 172 118 L168 146 L198 146 Z" fill="url(#goldArmor)" stroke="#6B4A00" stroke-width="2"/>
-                    <rect x="176" y="146" width="18" height="58" rx="8" fill="url(#goldLimb)" stroke="#7A5200" stroke-width="2"/>
-                    <circle cx="185" cy="208" r="9" fill="url(#goldDark)" stroke="#5C3F00" stroke-width="1.8"/>
-                    <path d="M176 214 L194 214 L192 272 L178 272 Z" fill="url(#goldLimb)" stroke="#7A5200" stroke-width="2"/>
-                    <path d="M177 272 L193 272 L194 292 L183 298 L175 294 Z" fill="url(#goldArmor)" stroke="#6B4A00" stroke-width="1.8"/>
+                    <rect x="170" y="124" width="9" height="18" rx="3" fill="url(#jointMetal)" stroke="#090D16" stroke-width="1.5"/>
+                    <path d="M202 134 Q202 113 178 115 L176 146 L202 146 Z" fill="url(#goldArmor)" stroke="#1E1404" stroke-width="2" stroke-linejoin="round"/>
+                    <line x1="177" y1="138" x2="201" y2="138" stroke="#5C3D00" stroke-width="1.3"/>
+                    <path d="M179 146 L199 146 L197 196 L181 196 Z" fill="url(#goldLimb)" stroke="#1E1404" stroke-width="2"/>
+                    <line x1="189" y1="147" x2="189" y2="195" stroke="#5C3D00" stroke-width="1.3"/>
+                    <ellipse cx="189" cy="204" rx="9.5" ry="9" fill="url(#jointMetal)" stroke="#090D16" stroke-width="1.8"/>
+                    <line x1="180" y1="204" x2="198" y2="204" stroke="#94A3B8" stroke-width="1.3"/>
+                    <path d="M204 189 L198 208 L179 208 L181 266 L198 266 L204 226 Z" fill="url(#goldLimb)" stroke="#1E1404" stroke-width="2" stroke-linejoin="round"/>
+                    <line x1="190" y1="209" x2="190" y2="265" stroke="#5C3D00" stroke-width="1.3"/>
+                    <polygon points="201,243 187,237 187,241 200,247" fill="#00E5FF" stroke="#0E7490" stroke-width="0.6"/>
+                    <rect x="183" y="266" width="13" height="6" rx="2" fill="url(#jointMetal)" stroke="#090D16" stroke-width="1.4"/>
+                    <path d="M181 272 L199 272 L198 290 L186 294 L179 286 Z" fill="url(#goldArmor)" stroke="#1E1404" stroke-width="1.7"/>
+                    <path d="M182 276 L176 284 L180 289 L184 283 Z" fill="url(#goldLimb)" stroke="#1E1404" stroke-width="1.4"/>
+                    <path d="M199 288 L201 300 L196 303 L193 291 Z" fill="url(#goldLimb)" stroke="#1E1404" stroke-width="1.4"/>
+                    <path d="M193 291 L194 303 L188 304 L187 292 Z" fill="url(#goldLimb)" stroke="#1E1404" stroke-width="1.4"/>
                 </g>
+
+                <!-- HEAD (Faceted golden helmet, solid triangle crest, dark gloss visor with diagonal reflections, cylindrical ear pods, dual mouth vents) -->
                 <g class="head-group">
-                    <rect x="108" y="102" width="24" height="16" rx="6" fill="url(#goldDark)" stroke="#5C3F00" stroke-width="2"/>
-                    <path d="M88 54 L102 24 L138 24 L152 54 L148 90 L132 106 L108 106 L92 90 Z" fill="url(#goldBody)" stroke="#7A5200" stroke-width="2.6"/>
-                    <path d="M114 24 L120 14 L126 24" fill="none" stroke="#FFF4C2" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-                    <rect x="80" y="56" width="9" height="28" rx="4" fill="url(#goldDark)" stroke="#5C3F00" stroke-width="1.6"/>
-                    <rect x="151" y="56" width="9" height="28" rx="4" fill="url(#goldDark)" stroke="#5C3F00" stroke-width="1.6"/>
-                    <path class="visor" d="M94 50 L146 50 L142 73 L98 73 Z" fill="url(#visorGrad)" stroke="#FFD24D" stroke-width="1.8"/>
-                    <rect class="eye-bar" x="100" y="58" width="40" height="6.5" rx="3" fill="#FFC72C"/>
+                    <rect x="108" y="102" width="24" height="14" rx="3" fill="url(#jointMetal)" stroke="#090D16" stroke-width="1.8"/>
+                    <line x1="115" y1="103" x2="115" y2="115" stroke="#94A3B8" stroke-width="1.2"/>
+                    <line x1="125" y1="103" x2="125" y2="115" stroke="#94A3B8" stroke-width="1.2"/>
+
+                    <!-- Top Solid Golden Triangle Fin Crest -->
+                    <polygon points="113,25 120,12 127,25" fill="url(#goldArmor)" stroke="#1E1404" stroke-width="1.8" stroke-linejoin="round"/>
+
+                    <!-- Main Faceted Helmet Silhouette -->
+                    <path d="M88 53 L103 25 L137 25 L152 53 L147 88 L131 105 L109 105 L93 88 Z" fill="url(#goldBody)" stroke="#1E1404" stroke-width="2.3" stroke-linejoin="round"/>
+                    <path d="M103 25 L108 48 L132 48 L137 25" fill="none" stroke="#7A5200" stroke-width="1.3"/>
+                    <path d="M93 88 L108 74 L132 74 L147 88" fill="none" stroke="#7A5200" stroke-width="1.3"/>
+
+                    <!-- Cylindrical Side Ear Pods -->
+                    <rect x="81" y="54" width="8" height="26" rx="3.5" fill="url(#goldArmor)" stroke="#1E1404" stroke-width="1.8"/>
+                    <line x1="85" y1="56" x2="85" y2="78" stroke="#FFF0B3" stroke-width="1.2"/>
+                    <rect x="151" y="54" width="8" height="26" rx="3.5" fill="url(#goldArmor)" stroke="#1E1404" stroke-width="1.8"/>
+                    <line x1="155" y1="56" x2="155" y2="78" stroke="#FFF0B3" stroke-width="1.2"/>
+
+                    <!-- Sleek Dark Visor with Diagonal Gloss Reflections -->
+                    <path class="visor" d="M93 48 L147 48 L142 74 L98 74 Z" fill="url(#visorGrad)" stroke="#1E1404" stroke-width="2" stroke-linejoin="round"/>
+                    <polygon points="102,49 113,49 106,73 99,73" fill="#FFF7D1" opacity="0.22"/>
+                    <polygon points="118,49 124,49 117,73 111,73" fill="#FFF7D1" opacity="0.14"/>
+
+                    <!-- Subtle Eye Bar (pulses softly when speaking/listening/thinking) -->
+                    <rect class="eye-bar" x="101" y="58.5" width="38" height="4.5" rx="2.2" fill="#FFC72C" opacity="0.28"/>
+
+                    <!-- Dual Horizontal Mouth Vents -->
                     <g class="mouth-group">
-                        <rect x="107" y="84" width="26" height="4.5" rx="2.2" fill="#7A5200"/>
-                        <rect x="111" y="91" width="18" height="3.5" rx="1.8" fill="#7A5200" opacity="0.6"/>
+                        <rect x="108" y="83" width="24" height="3.8" rx="1.5" fill="#4A2E00" stroke="#1E1404" stroke-width="0.9"/>
+                        <rect x="112" y="90" width="16" height="3.2" rx="1.4" fill="#4A2E00" stroke="#1E1404" stroke-width="0.9"/>
                     </g>
                 </g>
             </svg>
