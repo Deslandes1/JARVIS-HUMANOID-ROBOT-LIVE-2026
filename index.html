@@ -1,8 +1,8 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>J.A.R.V.I.S. - Scholar Humanoid AI</title>
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <style>
@@ -17,6 +17,7 @@
         html, body { height: 100%; }
         body {
             height: 100vh;
+            height: 100dvh;
             display: flex;
             flex-direction: column;
             overflow: hidden;
@@ -85,6 +86,7 @@
             background: rgba(15, 23, 42, 0.85);
             border: 1.5px solid rgba(255, 199, 44, 0.55);
             backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
             font-size: 0.75rem;
             font-weight: 700;
             letter-spacing: 0.8px;
@@ -112,6 +114,7 @@
             font-weight: 700;
             cursor: pointer;
             backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
             transition: transform 0.15s, border-color 0.2s, background 0.2s;
         }
         .hud-btn:hover {
@@ -122,6 +125,14 @@
         .hud-btn.active {
             border-color: var(--cyan);
             color: var(--cyan);
+        }
+        .hud-btn.transcriber-btn {
+            border-color: rgba(0, 229, 255, 0.65);
+            color: #67e8f9;
+        }
+        .hud-btn.transcriber-btn:hover {
+            border-color: #00e5ff;
+            color: #ffffff;
         }
         .hud-btn.train-btn {
             border-color: rgba(34, 197, 94, 0.7);
@@ -142,11 +153,12 @@
             color: var(--cyan);
             font-size: 0.7rem;
             font-weight: 700;
-            max-width: 340px;
+            max-width: 380px;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
             backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
         }
         .memory-toast.show {
             display: inline-flex;
@@ -155,6 +167,7 @@
             pointer-events: auto;
             background: rgba(255,255,255,0.94);
             backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
             border: 2px solid var(--accent-2);
             border-radius: 14px;
             padding: 12px 16px;
@@ -208,6 +221,7 @@
         .robot-wrap {
             position: relative;
             height: 100vh;
+            height: 100dvh;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -340,6 +354,7 @@
             transition: opacity 0.3s ease;
             box-shadow: 0 10px 34px rgba(0,0,0,0.55);
             backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
             z-index: 90;
             white-space: pre-wrap;
         }
@@ -367,6 +382,7 @@
             border-radius: 999px;
             padding: 6px 8px 6px 16px;
             backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
             box-shadow: 0 8px 28px rgba(0,0,0,0.5);
         }
         .chat-bar input {
@@ -404,6 +420,7 @@
             z-index: 9999;
             background: rgba(15, 23, 42, 0.84);
             backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -600,6 +617,54 @@
             gap: 6px;
             flex-shrink: 0;
         }
+        /* AI Voice & Transcriber Studio Styles */
+        .transcriber-box-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+        .transcriber-box-label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.78rem;
+            font-weight: 800;
+            color: #78350f;
+            margin-bottom: 4px;
+        }
+        .live-toggle-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #ecfeff;
+            border: 1.5px solid #06b6d4;
+            color: #0e7490;
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 800;
+            cursor: pointer;
+        }
+        .live-toggle-pill.active {
+            background: #0e7490;
+            color: #ffffff;
+            border-color: #0891b2;
+        }
+        .dictate-btn {
+            background: linear-gradient(135deg, #0284c7, #0369a1);
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            padding: 10px 14px;
+            font-size: 0.84rem;
+            font-weight: 800;
+            cursor: pointer;
+        }
+        .dictate-btn.recording {
+            background: linear-gradient(135deg, #dc2626, #991b1b);
+            animation: micListen 1.2s infinite;
+        }
         @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
         @media (max-width: 760px) {
             .status-badge { font-size: 0.65rem; padding: 6px 10px; }
@@ -625,6 +690,7 @@
             .chat-bar button { padding: 7px 12px; font-size: 0.76rem; }
             .modal-card { padding: 18px 16px; }
             .modal-card h2 { font-size: 1.2rem; }
+            .transcriber-box-grid { grid-template-columns: 1fr; }
         }
     </style>
 </head>
@@ -640,7 +706,7 @@
             <div class="hud-actions">
                 <button class="hud-btn" id="langLockBtn" onclick="cycleLangLock()">🌐 Auto EN/FR</button>
                 <button class="hud-btn" id="depthBtn" onclick="cycleAnswerDepth()">📚 Auto Length</button>
-                <button class="hud-btn" id="memoryBtn" onclick="openMemoryModal()">🧠 Mic Memory (0)</button>
+                <button class="hud-btn transcriber-btn" id="transcriberBtn" onclick="openTranscriberModal()">🎙️ AI Voice &amp; Transcriber</button>
                 <button class="hud-btn train-btn" id="trainBtn" onclick="openTrainingModal()">📚 Train Jarvis (0)</button>
                 <button class="hud-btn" id="videoModeBtn" onclick="toggleVideoMode()">🎬 Mode Vidéo</button>
             </div>
@@ -648,8 +714,8 @@
         </div>
         <div class="owner-card">
             <strong>Gesner Deslandes</strong>
-            Software Architect & AI Solutions Engineer · Haïti
-            <br><span class="edu-pill">🎓 SCHOLAR & ÉDUCATION</span>
+            Software Architect &amp; AI Solutions Engineer · Haïti
+            <br><span class="edu-pill">🎓 SCHOLAR &amp; ÉDUCATION</span>
             <a href="tel:+50947385663">📞 (509)-47385663</a>
             <a href="mailto:deslandes78@gmail.com">✉️ deslandes78@gmail.com</a>
         </div>
@@ -705,47 +771,33 @@
                         <stop offset="100%" stop-color="#FFC72C" stop-opacity="0"/>
                     </radialGradient>
                 </defs>
-
                 <!-- Ambient Orbital Rings -->
                 <ellipse cx="120" cy="482" rx="88" ry="14" fill="url(#floorGlow)"/>
                 <circle class="halo-ring" cx="120" cy="248" r="118" fill="none" stroke="#FFD24D" stroke-width="1.2" stroke-dasharray="5 9" opacity="0.42"/>
                 <ellipse cx="120" cy="240" rx="145" ry="72" transform="rotate(-18 120 240)" fill="none" stroke="#93C5FD" stroke-width="0.9" opacity="0.28"/>
                 <ellipse cx="120" cy="240" rx="125" ry="56" transform="rotate(-18 120 240)" fill="none" stroke="#00E5FF" stroke-width="0.8" stroke-dasharray="3 7" opacity="0.32"/>
-
-                <!-- LEGS (Detailed segmented armor with dark hip sockets, knee joints, and glowing cyan thigh accents) -->
+                <!-- LEGS -->
                 <g class="legs-group">
-                    <!-- Dark mechanical hip joints -->
                     <ellipse cx="97" cy="264" rx="13" ry="11" fill="url(#jointMetal)" stroke="#090D16" stroke-width="1.8"/>
                     <ellipse cx="143" cy="264" rx="13" ry="11" fill="url(#jointMetal)" stroke="#090D16" stroke-width="1.8"/>
-
-                    <!-- Left Thigh -->
                     <path d="M81 268 L113 272 L110 356 L84 356 Z" fill="url(#goldLimb)" stroke="#1E1404" stroke-width="2" stroke-linejoin="round"/>
                     <path d="M97 271 L95 355" stroke="#5C3D00" stroke-width="1.5"/>
                     <path d="M81 286 L84 289 L84 306 L81 303 Z" fill="#00E5FF" stroke="#0E7490" stroke-width="0.8"/>
-
-                    <!-- Right Thigh -->
                     <path d="M127 272 L159 268 L156 356 L130 356 Z" fill="url(#goldLimb)" stroke="#1E1404" stroke-width="2" stroke-linejoin="round"/>
                     <path d="M143 271 L145 355" stroke="#5C3D00" stroke-width="1.5"/>
                     <path d="M159 286 L156 289 L156 306 L159 303 Z" fill="#00E5FF" stroke="#0E7490" stroke-width="0.8"/>
-
-                    <!-- Knee Armor & Dark Joint Backing -->
                     <rect x="85" y="352" width="24" height="18" rx="4" fill="url(#jointMetal)" stroke="#090D16" stroke-width="1.8"/>
                     <polygon points="88,354 106,354 104,368 90,368" fill="url(#goldArmor)" stroke="#1E1404" stroke-width="1.6"/>
                     <rect x="131" y="352" width="24" height="18" rx="4" fill="url(#jointMetal)" stroke="#090D16" stroke-width="1.8"/>
                     <polygon points="134,354 152,354 150,368 136,368" fill="url(#goldArmor)" stroke="#1E1404" stroke-width="1.6"/>
-
-                    <!-- Lower Shins -->
                     <path d="M85 370 L109 370 L106 448 L88 448 Z" fill="url(#goldLimb)" stroke="#1E1404" stroke-width="2"/>
                     <line x1="97" y1="371" x2="97" y2="447" stroke="#5C3D00" stroke-width="1.3"/>
                     <path d="M131 370 L155 370 L152 448 L134 448 Z" fill="url(#goldLimb)" stroke="#1E1404" stroke-width="2"/>
                     <line x1="143" y1="371" x2="143" y2="447" stroke="#5C3D00" stroke-width="1.3"/>
-
-                    <!-- Armored Boots -->
                     <path d="M77 448 L109 448 L113 472 L73 472 Q70 458 77 448 Z" fill="url(#goldDark)" stroke="#1E1404" stroke-width="2"/>
                     <path d="M131 448 L163 448 Q170 458 167 472 L127 472 Z" fill="url(#goldDark)" stroke="#1E1404" stroke-width="2"/>
                 </g>
-
-                <!-- WAIST & PELVIS (Segmented dark waist ribs + trapezoidal pelvis with glowing cyan core) -->
+                <!-- WAIST & PELVIS -->
                 <rect x="94" y="218" width="52" height="12" rx="3" fill="url(#jointMetal)" stroke="#090D16" stroke-width="1.8"/>
                 <line x1="95" y1="224" x2="145" y2="224" stroke="#64748B" stroke-width="1"/>
                 <path d="M84 230 L156 230 L146 266 L130 274 L110 274 L94 266 Z" fill="url(#goldArmor)" stroke="#1E1404" stroke-width="2.2" stroke-linejoin="round"/>
@@ -753,24 +805,18 @@
                 <path d="M154 235 L137 248 L144 265" fill="none" stroke="#5C3D00" stroke-width="1.5"/>
                 <circle class="core" cx="120" cy="251" r="10.5" fill="url(#pelvisCoreGrad)" stroke="#0E7490" stroke-width="1.8"/>
                 <circle cx="120" cy="251" r="13" fill="none" stroke="#00E5FF" stroke-width="0.9" opacity="0.65"/>
-
-                <!-- TORSO (Sculpted chest armor, collar sensor medallion, recessed chest ring for mic, segmented abdominal plates) -->
+                <!-- TORSO -->
                 <path d="M68 124 L94 114 L146 114 L172 124 L158 196 L146 218 L94 218 L82 196 Z" fill="url(#goldBody)" stroke="#1E1404" stroke-width="2.4" stroke-linejoin="round"/>
-                <!-- Upper Collar Medallion -->
                 <circle cx="120" cy="129" r="9.5" fill="url(#goldArmor)" stroke="#1E1404" stroke-width="1.8"/>
                 <circle cx="120" cy="129" r="5.5" fill="url(#goldDark)" stroke="#FFF0B3" stroke-width="1"/>
-                <!-- Sculpted Pectoral Armor Plates -->
                 <path d="M74 134 L110 144 L112 174 L80 168 Z" fill="url(#goldPanel)" stroke="#1E1404" stroke-width="1.7" stroke-linejoin="round"/>
                 <path d="M166 134 L130 144 L128 174 L160 168 Z" fill="url(#goldPanel)" stroke="#1E1404" stroke-width="1.7" stroke-linejoin="round"/>
-                <!-- Abdominal Segmented Armor Plates -->
                 <path d="M86 196 L154 196 L150 207 L90 207 Z" fill="url(#goldArmor)" stroke="#1E1404" stroke-width="1.6"/>
                 <path d="M90 207 L150 207 L146 218 L94 218 Z" fill="url(#goldPanel)" stroke="#1E1404" stroke-width="1.6"/>
                 <line x1="120" y1="196" x2="120" y2="218" stroke="#5C3D00" stroke-width="1.4"/>
-                <!-- Recessed Circular Chest Housing (aligns directly behind #micBtn at top: 36.2%) -->
                 <circle cx="120" cy="181" r="24.5" fill="url(#goldDark)" stroke="#1E1404" stroke-width="2"/>
                 <circle cx="120" cy="181" r="20.5" fill="url(#goldArmor)" stroke="#FFF0B3" stroke-width="1.4"/>
-
-                <!-- LEFT ARM (Rounded shoulder pauldron, faceted bicep, dark elbow joint, pointed gauntlet with glowing cyan stripe, articulated hand) -->
+                <!-- LEFT ARM -->
                 <g class="arm-left">
                     <rect x="61" y="124" width="9" height="18" rx="3" fill="url(#jointMetal)" stroke="#090D16" stroke-width="1.5"/>
                     <path d="M38 134 Q38 113 62 115 L64 146 L38 146 Z" fill="url(#goldArmor)" stroke="#1E1404" stroke-width="2" stroke-linejoin="round"/>
@@ -788,8 +834,7 @@
                     <path d="M41 288 L39 300 L44 303 L47 291 Z" fill="url(#goldLimb)" stroke="#1E1404" stroke-width="1.4"/>
                     <path d="M47 291 L46 303 L52 304 L53 292 Z" fill="url(#goldLimb)" stroke="#1E1404" stroke-width="1.4"/>
                 </g>
-
-                <!-- RIGHT ARM (Mirrored shoulder pauldron, faceted bicep, dark elbow joint, pointed gauntlet with cyan stripe, articulated hand) -->
+                <!-- RIGHT ARM -->
                 <g class="arm-right">
                     <rect x="170" y="124" width="9" height="18" rx="3" fill="url(#jointMetal)" stroke="#090D16" stroke-width="1.5"/>
                     <path d="M202 134 Q202 113 178 115 L176 146 L202 146 Z" fill="url(#goldArmor)" stroke="#1E1404" stroke-width="2" stroke-linejoin="round"/>
@@ -807,36 +852,23 @@
                     <path d="M199 288 L201 300 L196 303 L193 291 Z" fill="url(#goldLimb)" stroke="#1E1404" stroke-width="1.4"/>
                     <path d="M193 291 L194 303 L188 304 L187 292 Z" fill="url(#goldLimb)" stroke="#1E1404" stroke-width="1.4"/>
                 </g>
-
-                <!-- HEAD (Faceted golden helmet, solid triangle crest, dark gloss visor with diagonal reflections, cylindrical ear pods, dual mouth vents) -->
+                <!-- HEAD -->
                 <g class="head-group">
                     <rect x="108" y="102" width="24" height="14" rx="3" fill="url(#jointMetal)" stroke="#090D16" stroke-width="1.8"/>
                     <line x1="115" y1="103" x2="115" y2="115" stroke="#94A3B8" stroke-width="1.2"/>
                     <line x1="125" y1="103" x2="125" y2="115" stroke="#94A3B8" stroke-width="1.2"/>
-
-                    <!-- Top Solid Golden Triangle Fin Crest -->
                     <polygon points="113,25 120,12 127,25" fill="url(#goldArmor)" stroke="#1E1404" stroke-width="1.8" stroke-linejoin="round"/>
-
-                    <!-- Main Faceted Helmet Silhouette -->
                     <path d="M88 53 L103 25 L137 25 L152 53 L147 88 L131 105 L109 105 L93 88 Z" fill="url(#goldBody)" stroke="#1E1404" stroke-width="2.3" stroke-linejoin="round"/>
                     <path d="M103 25 L108 48 L132 48 L137 25" fill="none" stroke="#7A5200" stroke-width="1.3"/>
                     <path d="M93 88 L108 74 L132 74 L147 88" fill="none" stroke="#7A5200" stroke-width="1.3"/>
-
-                    <!-- Cylindrical Side Ear Pods -->
                     <rect x="81" y="54" width="8" height="26" rx="3.5" fill="url(#goldArmor)" stroke="#1E1404" stroke-width="1.8"/>
                     <line x1="85" y1="56" x2="85" y2="78" stroke="#FFF0B3" stroke-width="1.2"/>
                     <rect x="151" y="54" width="8" height="26" rx="3.5" fill="url(#goldArmor)" stroke="#1E1404" stroke-width="1.8"/>
                     <line x1="155" y1="56" x2="155" y2="78" stroke="#FFF0B3" stroke-width="1.2"/>
-
-                    <!-- Sleek Dark Visor with Diagonal Gloss Reflections -->
                     <path class="visor" d="M93 48 L147 48 L142 74 L98 74 Z" fill="url(#visorGrad)" stroke="#1E1404" stroke-width="2" stroke-linejoin="round"/>
                     <polygon points="102,49 113,49 106,73 99,73" fill="#FFF7D1" opacity="0.22"/>
                     <polygon points="118,49 124,49 117,73 111,73" fill="#FFF7D1" opacity="0.14"/>
-
-                    <!-- Subtle Eye Bar (pulses softly when speaking/listening/thinking) -->
                     <rect class="eye-bar" x="101" y="58.5" width="38" height="4.5" rx="2.2" fill="#FFC72C" opacity="0.28"/>
-
-                    <!-- Dual Horizontal Mouth Vents -->
                     <g class="mouth-group">
                         <rect x="108" y="83" width="24" height="3.8" rx="1.5" fill="#4A2E00" stroke="#1E1404" stroke-width="0.9"/>
                         <rect x="112" y="90" width="16" height="3.2" rx="1.4" fill="#4A2E00" stroke="#1E1404" stroke-width="0.9"/>
@@ -857,25 +889,70 @@
     <div id="nameOverlay" class="modal-overlay hidden">
         <div class="modal-card">
             <h2>👋 Welcome to J.A.R.V.I.S.</h2>
-            <p>Enter your name to begin. Always say <strong>"Jarvis"</strong> first before asking your question. Open <strong>📚 Train Jarvis</strong> anytime to paste large training texts.</p>
+            <p>Enter your name to begin. Always say <strong>"Jarvis"</strong> first before asking a question, or open <strong>🎙️ AI Voice &amp; Transcriber</strong> for live multi-language dictation, translation, and AI reading.</p>
             <input type="text" id="nameInput" placeholder="Your name..." maxlength="24" autocomplete="off">
             <button class="go-btn" onclick="saveNameAndStart()">Start</button>
             <button class="skip-btn" onclick="skipName()">Continue as Guest</button>
         </div>
     </div>
 
-    <!-- Memory 1: Ambient Mic Memory Modal -->
-    <div id="memoryOverlay" class="modal-overlay hidden">
-        <div class="modal-card">
-            <h2>🧠 Ambient Mic Memory</h2>
-            <p>Speech captured while the mic is active (even without saying "Jarvis") is saved here and used automatically when related to your questions.</p>
-            <div class="memory-list" id="memoryListContainer"></div>
-            <button class="go-btn" onclick="closeMemoryModal()">Close</button>
-            <button class="skip-btn" onclick="clearAmbientMemories()">Clear All Mic Memories</button>
+    <!-- AI Voice & Transcriber Modal (Live Backstage Translator & Reader) -->
+    <div id="transcriberOverlay" class="modal-overlay hidden">
+        <div class="modal-card wide-modal">
+            <div class="train-header-row">
+                <h2>🎙️ AI Voice &amp; Transcriber</h2>
+                <button type="button" id="liveBackstageToggleBtn" class="live-toggle-pill active" onclick="toggleLiveBackstageTranscriber()">
+                    🟢 Live Backstage Translator: ON
+                </button>
+            </div>
+            <p>Long-form dictation, paste, or upload for AI reading. Select your translation direction below—when the microphone is active, Jarvis operates live in the background to transcribe and speak your selected language pair automatically.</p>
+
+            <div class="train-toolbar">
+                <select id="transcriberLangPair" onchange="onTranscriberPairChange()">
+                    <option value="en-fr">🇺🇸 English into French 🇫🇷</option>
+                    <option value="fr-en">🇫🇷 French into English 🇺🇸</option>
+                    <option value="es-en">🇪🇸 Spanish into English 🇺🇸</option>
+                    <option value="es-fr">🇪🇸 Spanish into French 🇫🇷</option>
+                    <option value="zh-en">🇨🇳 Chinese into English 🇺🇸</option>
+                    <option value="zh-fr">🇨🇳 Chinese into French 🇫🇷</option>
+                </select>
+                <button type="button" id="studioDictateBtn" class="dictate-btn" onclick="toggleStudioDictation()">
+                    🎤 Start Long-Form Dictation
+                </button>
+                <button type="button" class="train-secondary-btn" onclick="document.getElementById('transcriberFileInput').click()">
+                    📄 Upload File (.txt/.md/.csv)
+                </button>
+                <input type="file" id="transcriberFileInput" accept=".txt,.md,.csv,.json" style="display:none" onchange="handleTranscriberFileUpload(event)">
+            </div>
+
+            <div class="transcriber-box-grid">
+                <div>
+                    <div class="transcriber-box-label">
+                        <span id="sourceBoxLabel">Source Text (English)</span>
+                        <button type="button" class="train-secondary-btn" style="padding:2px 8px;font-size:0.7rem;" onclick="clearTranscriberBoxes()">Clear</button>
+                    </div>
+                    <textarea id="transcriberSourceText" placeholder="Dictate with the mic, paste long text, or upload a document here..."></textarea>
+                </div>
+                <div>
+                    <div class="transcriber-box-label">
+                        <span id="targetBoxLabel">AI Translation &amp; Live Speech (French)</span>
+                        <span id="transcriberStatusTag" style="font-size:0.7rem;color:#0284c7;">Ready</span>
+                    </div>
+                    <textarea id="transcriberTargetText" placeholder="Translated speech & AI reading output will appear here and speak aloud..."></textarea>
+                </div>
+            </div>
+
+            <div class="train-toolbar" style="justify-content: flex-end;">
+                <button type="button" class="train-secondary-btn" onclick="speakTargetBoxOnly()">🔊 Read Output Aloud</button>
+                <button type="button" class="train-danger-btn" onclick="stopSpeaking(true)">⏹ Stop Voice</button>
+                <button type="button" class="train-save-btn" onclick="translateAndSpeakManual()">🌐 Translate &amp; Speak Live</button>
+            </div>
+
+            <button class="go-btn" style="margin-top:6px;" onclick="closeTranscriberModal()">Done &amp; Keep Live in Background</button>
         </div>
     </div>
 
-    <!-- Memory 2: High-Capacity Training Knowledge Base Modal -->
+    <!-- High-Capacity Training Knowledge Base Modal -->
     <div id="trainingOverlay" class="modal-overlay hidden">
         <div class="modal-card wide-modal">
             <div class="train-header-row">
@@ -883,10 +960,8 @@
                 <span class="train-stats-pill" id="trainStatsPill">0 Entries · 0 Chars</span>
             </div>
             <p>Copy &amp; paste large texts, study guides, manuals, or <strong>Q: / A:</strong> pairs below. Stored in IndexedDB so Jarvis can answer your questions accurately—and you can edit or delete any entry anytime.</p>
-
             <input type="text" id="trainTitleInput" placeholder="Optional Topic / Title (e.g., Physics Chapter 4, Company Policy, History Notes)...">
             <textarea id="trainTextInput" placeholder="Paste your training text here...&#10;&#10;Tip: You can paste huge texts! Choose 'Auto-Split Paragraphs & Q&A Pairs' below to turn long text into fast searchable knowledge blocks, or 'Save Entire Pasted Text as One Entry'."></textarea>
-
             <div class="train-toolbar">
                 <select id="trainSplitMode">
                     <option value="smart">✨ Auto-Split Paragraphs &amp; Q&amp;A Pairs (Best for Large Texts)</option>
@@ -894,7 +969,6 @@
                 </select>
                 <button type="button" class="train-save-btn" onclick="savePastedTrainingData()">💾 Save Training Data</button>
             </div>
-
             <div class="train-toolbar" style="margin-top: 6px; border-top: 1px solid #e2d9b8; padding-top: 10px;">
                 <input type="text" id="trainSearchInput" placeholder="🔍 Search saved training data..." oninput="renderTrainingList()" style="flex:1; min-width: 180px; margin-bottom:0;">
                 <button type="button" class="train-secondary-btn" onclick="exportTrainingBackup()">⬇️ Export JSON</button>
@@ -902,9 +976,7 @@
                 <input type="file" id="importTrainingFile" accept=".json,.txt" style="display:none" onchange="importTrainingBackup(event)">
                 <button type="button" class="train-danger-btn" onclick="deleteAllTrainingData()">🗑️ Delete All</button>
             </div>
-
             <div class="memory-list" id="trainingListContainer" style="max-height: 280px;"></div>
-
             <button class="go-btn" onclick="closeTrainingModal()">Done &amp; Return to Jarvis</button>
         </div>
     </div>
@@ -1160,7 +1232,7 @@
                 {
                     match: /\b(safe|safety|accurate|trustworthy|sécurité|securite|fiable|confiance)\b/i,
                     en: "Humanoid AI systems are kept safe and trustworthy through physical force limits, collision sensors, verified knowledge bases, and clear privacy controls around microphones and cameras.",
-                    fr: "Les systèmes d'IA humanoïde restent sûrs et fiables grâce à des limiteurs de force physique, des capteurs anticollision, des bases de connaissances vérifiées et une protection stricte des données vocales et visuelles."
+                    fr: "Les systèmes d'IA humanoïde restent sûrs et fiables grâce à des limiteurs de force physique, capteurs anticollision, des bases de connaissances vérifiées et une protection stricte des données vocales et visuelles."
                 },
                 {
                     match: /\b(replace\s+human\s+jobs|assistant\s+and\s+educational\s+partner|remplacer.*emplois|partenaire\s+éducatif)\b/i,
@@ -1257,7 +1329,6 @@
             'votre','leur','qui','que','quoi','dont','où','quand','comment','pourquoi','quel','quelle','quels',
             'quelles','dit','dire','entendu','parlé','parler','souviens','rappelle','réponse','merci','explique'
         ]);
-
         function extractKeywords(text) {
             return (text || '')
                 .toLowerCase()
@@ -1265,7 +1336,6 @@
                 .split(/\s+/)
                 .filter(w => w.length >= 3 && !MEMORY_STOP_WORDS.has(w));
         }
-
         function escapeHtml(str) {
             return String(str)
                 .replace(/&/g, '&amp;')
@@ -1274,147 +1344,305 @@
                 .replace(/"/g, '&quot;');
         }
 
-        // ============================================================
-        // MEMORY 1: PASSIVE AMBIENT MIC MEMORY STORE
-        // ============================================================
-        const AMBIENT_MEMORY_KEY = 'jarvis_ambient_listening_memory_v1';
-        const MAX_AMBIENT_MEMORIES = 200;
-        let ambientListeningMemory = [];
-        try {
-            const rawSaved = localStorage.getItem(AMBIENT_MEMORY_KEY);
-            if (rawSaved) {
-                const parsed = JSON.parse(rawSaved);
-                if (Array.isArray(parsed)) ambientListeningMemory = parsed;
-            }
-        } catch (_) {
-            ambientListeningMemory = [];
-        }
-
-        function updateMemoryCounterUI() {
-            const btn = document.getElementById('memoryBtn');
-            if (btn) {
-                btn.textContent = `🧠 Mic Memory (${ambientListeningMemory.length})`;
-            }
-        }
-
         let memoryToastTimer = null;
-        function showMemoryLoggedToast(text, label = '🧠 Saved from mic') {
+        function showMemoryLoggedToast(text, label = '🎙️ Live Transcriber') {
             const toast = document.getElementById('memoryToast');
             if (!toast) return;
-            const preview = text.length > 42 ? text.slice(0, 42) + '…' : text;
+            const preview = text.length > 44 ? text.slice(0, 44) + '…' : text;
             toast.textContent = `${label}: "${preview}"`;
             toast.classList.add('show');
             clearTimeout(memoryToastTimer);
             memoryToastTimer = setTimeout(() => {
                 toast.classList.remove('show');
-            }, 3500);
-        }
-
-        function saveAmbientListeningEntry(transcript, lang) {
-            const cleaned = (transcript || '').trim();
-            if (!cleaned || cleaned.length < 3) return;
-            const lastEntry = ambientListeningMemory[ambientListeningMemory.length - 1];
-            if (lastEntry && lastEntry.text.toLowerCase() === cleaned.toLowerCase() && (Date.now() - lastEntry.timestamp) < 8000) {
-                return;
-            }
-            const entry = {
-                id: Date.now() + '-' + Math.random().toString(36).slice(2, 6),
-                text: cleaned,
-                lang: lang || currentLang,
-                timestamp: Date.now(),
-                speaker: gpsUserName || 'Ambient Mic',
-                keywords: extractKeywords(cleaned)
-            };
-            ambientListeningMemory.push(entry);
-            if (ambientListeningMemory.length > MAX_AMBIENT_MEMORIES) {
-                ambientListeningMemory.shift();
-            }
-            try {
-                localStorage.setItem(AMBIENT_MEMORY_KEY, JSON.stringify(ambientListeningMemory));
-            } catch (_) {}
-            updateMemoryCounterUI();
-            showMemoryLoggedToast(cleaned, '🧠 Saved from mic');
-        }
-
-        function findRelatedAmbientMemories(question, maxResults = 3) {
-            if (!ambientListeningMemory.length) return [];
-            const qLower = question.toLowerCase();
-            const qKeywords = extractKeywords(question);
-
-            const asksRecentHeard = /\b(what did (i|we|they|someone|you) (just )?(say|hear|mention|talk about)|what was (just )?(said|mentioned)|did you hear|repeat what (was|i) said|qu'est[- ]ce qu'on a dit|qu'as[- ]tu entendu|répète ce qui a été dit|ce que j'ai dit)\b/i.test(qLower);
-            if (asksRecentHeard && qKeywords.length === 0) {
-                return ambientListeningMemory.slice(-maxResults).reverse();
-            }
-
-            if (qKeywords.length === 0) return [];
-            const qSet = new Set(qKeywords);
-            const now = Date.now();
-
-            const scored = ambientListeningMemory.map((item) => {
-                const itemKeywords = item.keywords && item.keywords.length ? item.keywords : extractKeywords(item.text);
-                let overlap = 0;
-                for (const kw of itemKeywords) {
-                    if (qSet.has(kw)) {
-                        overlap += 2;
-                    } else {
-                        for (const qk of qSet) {
-                            if (qk.length >= 4 && kw.length >= 4 && (kw.startsWith(qk) || qk.startsWith(kw))) {
-                                overlap += 1;
-                                break;
-                            }
-                        }
-                    }
-                }
-                if (overlap === 0) return { item, score: 0 };
-                const ageMinutes = (now - item.timestamp) / 60000;
-                const recencyBonus = ageMinutes < 30 ? 0.5 : 0;
-                return { item, score: overlap + recencyBonus };
-            });
-
-            return scored
-                .filter(s => s.score >= 2)
-                .sort((a, b) => b.score - a.score || b.item.timestamp - a.item.timestamp)
-                .slice(0, maxResults)
-                .map(s => s.item);
-        }
-
-        function formatRelativeTime(ts, lang) {
-            const diffSec = Math.max(1, Math.round((Date.now() - ts) / 1000));
-            if (diffSec < 60) return lang === 'en-US' ? `${diffSec}s ago` : `il y a ${diffSec}s`;
-            const diffMin = Math.round(diffSec / 60);
-            if (diffMin < 60) return lang === 'en-US' ? `${diffMin}m ago` : `il y a ${diffMin} min`;
-            const diffHr = Math.round(diffMin / 60);
-            if (diffHr < 24) return lang === 'en-US' ? `${diffHr}h ago` : `il y a ${diffHr} h`;
-            return new Date(ts).toLocaleDateString();
-        }
-
-        function openMemoryModal() {
-            const container = document.getElementById('memoryListContainer');
-            if (!ambientListeningMemory.length) {
-                container.innerHTML = '<div style="color:#64748b;text-align:center;padding:16px;">No ambient speech captured yet. Turn on the chest mic and speak—Jarvis will store what it hears even without saying "Jarvis".</div>';
-            } else {
-                container.innerHTML = ambientListeningMemory
-                    .slice()
-                    .reverse()
-                    .map(m => `<div class="memory-item"><time>${new Date(m.timestamp).toLocaleTimeString()} · ${m.lang}</time>${escapeHtml(m.text)}</div>`)
-                    .join('');
-            }
-            document.getElementById('memoryOverlay').classList.remove('hidden');
-        }
-
-        function closeMemoryModal() {
-            document.getElementById('memoryOverlay').classList.add('hidden');
-        }
-
-        function clearAmbientMemories() {
-            ambientListeningMemory = [];
-            try { localStorage.removeItem(AMBIENT_MEMORY_KEY); } catch (_) {}
-            updateMemoryCounterUI();
-            openMemoryModal();
+            }, 3800);
         }
 
         // ============================================================
-        // MEMORY 2: HIGH-CAPACITY TRAINING STUDIO (INDEXEDDB + CRUD)
+        // LIVE AI VOICE & TRANSCRIBER ENGINE (BACKSTAGE + STUDIO)
+        // ============================================================
+        const TRANSCRIBER_PAIRS = {
+            'en-fr': {
+                label: 'English into French',
+                srcCode: 'en',
+                srcBcp47: 'en-US',
+                srcName: 'English',
+                tgtCode: 'fr',
+                tgtBcp47: 'fr-FR',
+                tgtName: 'French'
+            },
+            'fr-en': {
+                label: 'French into English',
+                srcCode: 'fr',
+                srcBcp47: 'fr-FR',
+                srcName: 'French',
+                tgtCode: 'en',
+                tgtBcp47: 'en-US',
+                tgtName: 'English'
+            },
+            'es-en': {
+                label: 'Spanish into English',
+                srcCode: 'es',
+                srcBcp47: 'es-ES',
+                srcName: 'Spanish',
+                tgtCode: 'en',
+                tgtBcp47: 'en-US',
+                tgtName: 'English'
+            },
+            'es-fr': {
+                label: 'Spanish into French',
+                srcCode: 'es',
+                srcBcp47: 'es-ES',
+                srcName: 'Spanish',
+                tgtCode: 'fr',
+                tgtBcp47: 'fr-FR',
+                tgtName: 'French'
+            },
+            'zh-en': {
+                label: 'Chinese into English',
+                srcCode: 'zh-CN',
+                srcBcp47: 'zh-CN',
+                srcName: 'Chinese',
+                tgtCode: 'en',
+                tgtBcp47: 'en-US',
+                tgtName: 'English'
+            },
+            'zh-fr': {
+                label: 'Chinese into French',
+                srcCode: 'zh-CN',
+                srcBcp47: 'zh-CN',
+                srcName: 'Chinese',
+                tgtCode: 'fr',
+                tgtBcp47: 'fr-FR',
+                tgtName: 'French'
+            }
+        };
+
+        let liveBackstageTranscriberEnabled = true;
+        let isStudioDictating = false;
+
+        function getActiveTranscriberConfig() {
+            const sel = document.getElementById('transcriberLangPair');
+            const key = sel ? sel.value : 'en-fr';
+            return TRANSCRIBER_PAIRS[key] || TRANSCRIBER_PAIRS['en-fr'];
+        }
+
+        function onTranscriberPairChange() {
+            const cfg = getActiveTranscriberConfig();
+            const srcLabel = document.getElementById('sourceBoxLabel');
+            const tgtLabel = document.getElementById('targetBoxLabel');
+            if (srcLabel) srcLabel.textContent = `Source Text (${cfg.srcName})`;
+            if (tgtLabel) tgtLabel.textContent = `AI Translation & Live Speech (${cfg.tgtName})`;
+            if (recognition && liveBackstageTranscriberEnabled && isMicArmed && !isSpeakingNow) {
+                try { recognition.abort(); } catch (_) {}
+                setTimeout(() => startRecognizerSafely(), 250);
+            }
+            setRobotState(currentPhase);
+        }
+
+        function toggleLiveBackstageTranscriber() {
+            liveBackstageTranscriberEnabled = !liveBackstageTranscriberEnabled;
+            const btn = document.getElementById('liveBackstageToggleBtn');
+            if (btn) {
+                btn.classList.toggle('active', liveBackstageTranscriberEnabled);
+                btn.textContent = liveBackstageTranscriberEnabled
+                    ? '🟢 Live Backstage Translator: ON'
+                    : '⚪ Live Backstage Translator: OFF';
+            }
+            if (recognition && isMicArmed && !isSpeakingNow) {
+                try { recognition.abort(); } catch (_) {}
+                setTimeout(() => startRecognizerSafely(), 250);
+            }
+            setRobotState(currentPhase);
+        }
+
+        function openTranscriberModal() {
+            onTranscriberPairChange();
+            document.getElementById('transcriberOverlay').classList.remove('hidden');
+        }
+
+        function closeTranscriberModal() {
+            document.getElementById('transcriberOverlay').classList.add('hidden');
+        }
+
+        function clearTranscriberBoxes() {
+            document.getElementById('transcriberSourceText').value = '';
+            document.getElementById('transcriberTargetText').value = '';
+            document.getElementById('transcriberStatusTag').textContent = 'Cleared';
+        }
+
+        function toggleStudioDictation() {
+            if (!recognition) {
+                alert('Speech recognition is not supported in this browser.');
+                return;
+            }
+            const btn = document.getElementById('studioDictateBtn');
+            if (!isMicArmed) {
+                isStudioDictating = true;
+                if (btn) {
+                    btn.classList.add('recording');
+                    btn.textContent = '🛑 Stop Live Dictation';
+                }
+                toggleMic();
+            } else {
+                isStudioDictating = false;
+                if (btn) {
+                    btn.classList.remove('recording');
+                    btn.textContent = '🎤 Start Long-Form Dictation';
+                }
+                toggleMic();
+            }
+        }
+
+        function handleTranscriberFileUpload(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = async (e) => {
+                const content = String(e.target?.result || '').trim();
+                if (!content) return;
+                document.getElementById('transcriberSourceText').value = content;
+                document.getElementById('transcriberStatusTag').textContent = `Loaded: ${file.name}`;
+                await translateAndSpeakManual();
+                event.target.value = '';
+            };
+            reader.readAsText(file);
+        }
+
+        function splitTextIntoTranslationChunks(text, maxLen = 420) {
+            const clean = String(text || '').replace(/\s+/g, ' ').trim();
+            if (!clean) return [];
+            if (clean.length <= maxLen) return [clean];
+            const sentences = clean.match(/[^.!?。！？]+[.!?。！？]*/g) || [clean];
+            const chunks = [];
+            let current = '';
+            for (const s of sentences) {
+                const trimmed = s.trim();
+                if (!trimmed) continue;
+                if ((current + ' ' + trimmed).trim().length <= maxLen) {
+                    current = (current + ' ' + trimmed).trim();
+                } else {
+                    if (current) chunks.push(current);
+                    if (trimmed.length > maxLen) {
+                        for (let i = 0; i < trimmed.length; i += maxLen) {
+                            chunks.push(trimmed.slice(i, i + maxLen));
+                        }
+                        current = '';
+                    } else {
+                        current = trimmed;
+                    }
+                }
+            }
+            if (current) chunks.push(current);
+            return chunks;
+        }
+
+        async function translateTextWithBackstageAI(text, cfg) {
+            const chunks = splitTextIntoTranslationChunks(text, 420);
+            if (!chunks.length) return '';
+            const translatedParts = [];
+            for (const chunk of chunks) {
+                let translatedChunk = '';
+                // Primary: Google Translate GTX endpoint (supports EN, FR, ES, ZH cleanly)
+                try {
+                    const gUrl = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${encodeURIComponent(cfg.srcCode)}&tl=${encodeURIComponent(cfg.tgtCode)}&dt=t&q=${encodeURIComponent(chunk)}`;
+                    const res = await fetch(gUrl);
+                    if (res.ok) {
+                        const data = await res.json();
+                        if (Array.isArray(data?.[0])) {
+                            translatedChunk = data[0].map(seg => seg?.[0] || '').join('').trim();
+                        }
+                    }
+                } catch (_) {}
+
+                // Fallback: MyMemory Translation API
+                if (!translatedChunk) {
+                    try {
+                        const mmUrl = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(chunk)}&langpair=${encodeURIComponent(cfg.srcCode)}|${encodeURIComponent(cfg.tgtCode)}`;
+                        const res2 = await fetch(mmUrl);
+                        if (res2.ok) {
+                            const data2 = await res2.json();
+                            if (data2?.responseData?.translatedText) {
+                                translatedChunk = data2.responseData.translatedText.trim();
+                            }
+                        }
+                    } catch (_) {}
+                }
+
+                translatedParts.push(translatedChunk || chunk);
+            }
+            return translatedParts.join(' ');
+        }
+
+        async function processLiveTranscriberSegment(spokenText, autoSpeak = true) {
+            const cleaned = (spokenText || '').trim();
+            if (!cleaned) return;
+            const cfg = getActiveTranscriberConfig();
+            const srcBox = document.getElementById('transcriberSourceText');
+            const tgtBox = document.getElementById('transcriberTargetText');
+            const statusTag = document.getElementById('transcriberStatusTag');
+
+            if (srcBox) {
+                srcBox.value = srcBox.value.trim() ? `${srcBox.value.trim()}\n${cleaned}` : cleaned;
+                srcBox.scrollTop = srcBox.scrollHeight;
+            }
+            if (statusTag) statusTag.textContent = `Translating (${cfg.label})...`;
+            setRobotState('thinking');
+
+            const translated = await translateTextWithBackstageAI(cleaned, cfg);
+
+            if (tgtBox) {
+                tgtBox.value = tgtBox.value.trim() ? `${tgtBox.value.trim()}\n${translated}` : translated;
+                tgtBox.scrollTop = tgtBox.scrollHeight;
+            }
+            if (statusTag) statusTag.textContent = `Live (${cfg.label})`;
+
+            showMemoryLoggedToast(translated, `🎙️ ${cfg.srcName}→${cfg.tgtName}`);
+            showSubtitle(`${cleaned}\n➔ ${translated}`, `🎙️ LIVE TRANSLATOR (${cfg.label.toUpperCase()})`);
+
+            if (autoSpeak && translated) {
+                speakText(translated, cfg.tgtBcp47);
+            } else {
+                setRobotState(isMicArmed ? 'listening' : 'idle');
+            }
+        }
+
+        async function translateAndSpeakManual() {
+            const srcBox = document.getElementById('transcriberSourceText');
+            const tgtBox = document.getElementById('transcriberTargetText');
+            const statusTag = document.getElementById('transcriberStatusTag');
+            const text = (srcBox?.value || '').trim();
+            if (!text) {
+                alert('Please dictate, paste, or upload text first.');
+                return;
+            }
+            const cfg = getActiveTranscriberConfig();
+            if (statusTag) statusTag.textContent = `Translating (${cfg.label})...`;
+            setRobotState('thinking');
+
+            const translated = await translateTextWithBackstageAI(text, cfg);
+            if (tgtBox) tgtBox.value = translated;
+            if (statusTag) statusTag.textContent = `Speaking ${cfg.tgtName}...`;
+
+            showSubtitle(translated, `🎙️ AI VOICE READER (${cfg.label.toUpperCase()})`);
+            speakText(translated, cfg.tgtBcp47);
+        }
+
+        function speakTargetBoxOnly() {
+            const tgtBox = document.getElementById('transcriberTargetText');
+            const srcBox = document.getElementById('transcriberSourceText');
+            const cfg = getActiveTranscriberConfig();
+            const textToRead = (tgtBox?.value || '').trim() || (srcBox?.value || '').trim();
+            const langToUse = (tgtBox?.value || '').trim() ? cfg.tgtBcp47 : cfg.srcBcp47;
+            if (!textToRead) {
+                alert('Nothing to read aloud yet.');
+                return;
+            }
+            showSubtitle(textToRead, `🎙️ AI VOICE READER`);
+            speakText(textToRead, langToUse);
+        }
+
+        // ============================================================
+        // HIGH-CAPACITY TRAINING STUDIO (INDEXEDDB + CRUD)
         // ============================================================
         const TRAIN_DB_NAME = 'jarvis_training_knowledge_db';
         const TRAIN_STORE_NAME = 'training_entries';
@@ -1430,7 +1658,6 @@
                 }
             } catch (_) {}
         }
-
         function openTrainingDB() {
             return new Promise((resolve) => {
                 if (!('indexedDB' in window)) {
@@ -1455,7 +1682,6 @@
                 req.onerror = () => resolve(null);
             });
         }
-
         async function loadAllTrainingEntries() {
             const db = await openTrainingDB();
             if (!db) {
@@ -1484,7 +1710,6 @@
                 };
             });
         }
-
         async function upsertTrainingEntries(entries) {
             await requestPersistentBrowserStorage();
             const db = await openTrainingDB();
@@ -1513,7 +1738,6 @@
                 tx.onerror = () => resolve();
             });
         }
-
         async function removeTrainingEntryById(id) {
             const db = await openTrainingDB();
             if (!db) {
@@ -1534,7 +1758,6 @@
                 tx.onerror = () => resolve();
             });
         }
-
         async function clearAllTrainingDB() {
             const db = await openTrainingDB();
             if (!db) {
@@ -1553,7 +1776,6 @@
                 tx.onerror = () => resolve();
             });
         }
-
         function updateTrainingCounterUI() {
             const btn = document.getElementById('trainBtn');
             if (btn) {
@@ -1566,13 +1788,11 @@
                 statsPill.textContent = `${trainingKnowledgeCache.length} Entries · ${formattedChars} Chars`;
             }
         }
-
         function parseTrainingTextToEntries(rawText, customTitle, splitMode) {
             const text = (rawText || '').trim();
             if (!text) return [];
             const now = Date.now();
             const baseTitle = (customTitle || '').trim();
-
             if (splitMode === 'single') {
                 const autoTitle = baseTitle || text.split(/\r?\n/)[0].slice(0, 64) || 'Trained Knowledge';
                 return [{
@@ -1585,7 +1805,6 @@
                     updatedAt: now
                 }];
             }
-
             const qaRegex = /(?:^|\n)\s*(?:Q|Question)\s*:\s*([\s\S]+?)\n\s*(?:A|Answer|R|Réponse|Reponse)\s*:\s*([\s\S]+?)(?=\n\s*(?:Q|Question)\s*:|$)/gi;
             const qaMatches = [...text.matchAll(qaRegex)];
             if (qaMatches.length > 0) {
@@ -1604,12 +1823,10 @@
                     };
                 });
             }
-
             const rawBlocks = text
                 .split(/\n\s*\n+/)
                 .map(b => b.trim())
                 .filter(Boolean);
-
             const chunks = [];
             let buffer = '';
             for (const block of rawBlocks) {
@@ -1623,7 +1840,6 @@
                 }
             }
             if (buffer) chunks.push(buffer);
-
             return chunks.map((chunk, idx) => {
                 const firstLine = chunk.split(/\r?\n/)[0].trim();
                 const title = baseTitle
@@ -1640,7 +1856,6 @@
                 };
             });
         }
-
         async function savePastedTrainingData() {
             const titleEl = document.getElementById('trainTitleInput');
             const textEl = document.getElementById('trainTextInput');
@@ -1661,28 +1876,23 @@
                 '📚 Jarvis Trained'
             );
         }
-
         function openTrainingModal() {
             editingTrainingId = null;
             renderTrainingList();
             document.getElementById('trainingOverlay').classList.remove('hidden');
         }
-
         function closeTrainingModal() {
             editingTrainingId = null;
             document.getElementById('trainingOverlay').classList.add('hidden');
         }
-
         function startEditTrainingEntry(id) {
             editingTrainingId = id;
             renderTrainingList();
         }
-
         function cancelEditTrainingEntry() {
             editingTrainingId = null;
             renderTrainingList();
         }
-
         async function commitEditTrainingEntry(id) {
             const existing = trainingKnowledgeCache.find(x => x.id === id);
             if (!existing) return;
@@ -1706,19 +1916,16 @@
             renderTrainingList();
             showMemoryLoggedToast(newTitle, '✏️ Training Updated');
         }
-
         async function deleteSingleTrainingEntry(id) {
             await removeTrainingEntryById(id);
             renderTrainingList();
         }
-
         async function deleteAllTrainingData() {
             if (!trainingKnowledgeCache.length) return;
             if (!confirm(`Delete all ${trainingKnowledgeCache.length} trained knowledge entries?`)) return;
             await clearAllTrainingDB();
             renderTrainingList();
         }
-
         function exportTrainingBackup() {
             if (!trainingKnowledgeCache.length) {
                 alert('No training data to export yet.');
@@ -1732,7 +1939,6 @@
             a.click();
             URL.revokeObjectURL(url);
         }
-
         function importTrainingBackup(event) {
             const file = event.target.files?.[0];
             if (!file) return;
@@ -1765,9 +1971,7 @@
                         event.target.value = '';
                         return;
                     }
-                } catch (_) {
-                    // Fallback: import as plain text document
-                }
+                } catch (_) {}
                 const entries = parseTrainingTextToEntries(raw, file.name.replace(/\.[^.]+$/, ''), 'smart');
                 await upsertTrainingEntries(entries);
                 renderTrainingList();
@@ -1776,7 +1980,6 @@
             };
             reader.readAsText(file);
         }
-
         function renderTrainingList() {
             updateTrainingCounterUI();
             const container = document.getElementById('trainingListContainer');
@@ -1789,7 +1992,6 @@
                     (item.content || '').toLowerCase().includes(query)
                 )
                 : trainingKnowledgeCache;
-
             if (!filtered.length) {
                 container.innerHTML = `<div style="color:#64748b;text-align:center;padding:18px;">${
                     trainingKnowledgeCache.length
@@ -1798,7 +2000,6 @@
                 }</div>`;
                 return;
             }
-
             container.innerHTML = filtered.slice(0, 100).map(item => {
                 const isEditing = editingTrainingId === item.id;
                 const dateStr = new Date(item.updatedAt || item.createdAt).toLocaleString();
@@ -1834,31 +2035,26 @@
                 `;
             }).join('');
         }
-
         function searchTrainingKnowledge(question, maxResults = 2) {
             if (!trainingKnowledgeCache.length) return [];
             const qLower = question.toLowerCase().trim();
             const qKeywords = extractKeywords(question);
             const qSet = new Set(qKeywords);
-
             const scored = trainingKnowledgeCache.map((item) => {
                 let score = 0;
                 const titleLower = (item.title || '').toLowerCase();
                 const qTriggerLower = (item.question || '').toLowerCase();
                 const contentLower = (item.content || '').toLowerCase();
-
                 if (qTriggerLower && (qTriggerLower.includes(qLower) || qLower.includes(qTriggerLower))) {
                     score += 10;
                 }
                 if (titleLower && qLower.includes(titleLower) && titleLower.length >= 4) {
                     score += 5;
                 }
-
                 const itemKeywords = item.keywords && item.keywords.length
                     ? item.keywords
                     : extractKeywords(`${item.title} ${item.question} ${item.content}`);
                 const itemSet = new Set(itemKeywords);
-
                 for (const qk of qSet) {
                     if (itemSet.has(qk)) {
                         score += 2.5;
@@ -1873,17 +2069,14 @@
                         }
                     }
                 }
-
                 return { item, score };
             });
-
             return scored
                 .filter(s => s.score >= 2.5)
                 .sort((a, b) => b.score - a.score)
                 .slice(0, maxResults)
                 .map(s => s.item);
         }
-
         function formatTrainedAnswer(matches, lang, lengthMode) {
             if (!matches || !matches.length) return '';
             const best = matches[0];
@@ -1914,6 +2107,7 @@
         let gpsWatchId    = null;
         let gpsLastUpload = 0;
         let gpsLastTouch  = 0;
+
         function generateDeviceId(name) {
             const safe = (name || 'student')
                 .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
@@ -1940,7 +2134,7 @@
                         displayName: gpsUserName || gpsDeviceId
                     })
                 });
-            } catch (e) { /* silent */ }
+            } catch (e) {}
         }
         function startGpsTracking() {
             if (!navigator.geolocation || !gpsDeviceId) return;
@@ -1981,7 +2175,7 @@
             }
             closeNameOverlay();
             startGpsTracking();
-            showSubtitle(`Welcome ${raw}! My name is Jarvis. Say "Jarvis" first before asking any question.`);
+            showSubtitle(`Welcome ${raw}! My name is Jarvis. Say "Jarvis" first before asking a question, or tap the mic to use Live AI Voice & Transcriber.`);
             scheduleSubtitleHide(8000);
         }
         function skipName() {
@@ -1991,7 +2185,7 @@
             }
             closeNameOverlay();
             startGpsTracking();
-            showSubtitle('Welcome! My name is Jarvis. Always say "Jarvis" first before asking your question.');
+            showSubtitle('Welcome! My name is Jarvis. Say "Jarvis" first before asking a question, or tap the mic for Live AI Voice & Transcriber.');
             scheduleSubtitleHide(8000);
         }
         function toggleVideoMode() {
@@ -2001,7 +2195,7 @@
             btn.textContent = active ? '🎬 Exit Video' : '🎬 Mode Vidéo';
         }
         window.addEventListener('load', async () => {
-            updateMemoryCounterUI();
+            onTranscriberPairChange();
             await loadAllTrainingEntries();
             if (gpsDeviceId && gpsUserName) {
                 startGpsTracking();
@@ -2024,7 +2218,7 @@
         });
 
         // ============================================================
-        // SPEECH RECOGNITION, WAKE WORD & PASSIVE LISTENING ENGINE
+        // SPEECH RECOGNITION, WAKE WORD & LIVE BACKSTAGE VOICE ENGINE
         // ============================================================
         const robotBody   = document.getElementById('robotBody');
         const micBtn      = document.getElementById('micBtn');
@@ -2033,6 +2227,7 @@
         const statusDot   = document.getElementById('statusDot');
         const langLockBtn = document.getElementById('langLockBtn');
         const depthBtn    = document.getElementById('depthBtn');
+
         let isMicArmed = false;
         let isRecognizerRunning = false;
         let isSpeakingNow = false;
@@ -2053,7 +2248,11 @@
         let attentiveListeningSubject = '';
         let attentiveBuffer = [];
         let attentiveFlushTimer = null;
-        window.speechSynthesis.getVoices();
+
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.getVoices();
+        }
+
         const WAKE_WORD_REGEX = /^(?:hey\s+|ok\s+|okay\s+|hi\s+|hello\s+|bonjour\s+|salut\s+)?(?:j\.?\s*a\.?\s*r\.?\s*v\.?\s*i\.?\s*s\.?|jarvis|jarvice|jarviss)(?:[,:;.!?-]+|\s+|)(.*)/i;
         function parseJarvisWakeWord(rawInput) {
             const trimmed = (rawInput || '').trim();
@@ -2101,7 +2300,7 @@
             }
         }
         function showSubtitle(text, speaker = 'J.A.R.V.I.S. · SCHOLAR') {
-            subtitle.innerHTML = `<span class="speaker">${speaker}</span>${escapeHtml(text)}`;
+            subtitle.innerHTML = `<span class="speaker">${escapeHtml(speaker)}</span>${escapeHtml(text)}`;
             subtitle.classList.add('show');
             subtitle.scrollTop = 0;
             clearTimeout(subtitleTimer);
@@ -2124,7 +2323,10 @@
         function setRobotState(state) {
             currentPhase = state;
             robotBody.classList.remove('speaking', 'listening', 'thinking');
-            const langTag = currentLang === 'en-US' ? 'EN' : 'FR';
+            const cfg = getActiveTranscriberConfig();
+            const langTag = liveBackstageTranscriberEnabled
+                ? `${cfg.srcName.slice(0,2).toUpperCase()}→${cfg.tgtName.slice(0,2).toUpperCase()}`
+                : (currentLang === 'en-US' ? 'EN' : 'FR');
             if (state === 'speaking') {
                 robotBody.classList.add('speaking');
                 statusText.textContent = `JARVIS · SPEAKING (${langTag})`;
@@ -2133,15 +2335,17 @@
                 robotBody.classList.add('listening');
                 statusText.textContent = attentiveListeningMode
                     ? `JARVIS · ATTENTIVE LISTEN (${langTag})`
-                    : `JARVIS · LISTENING & SAVING (${langTag})`;
+                    : liveBackstageTranscriberEnabled
+                        ? `JARVIS · LIVE TRANSCRIBER (${langTag})`
+                        : `JARVIS · LISTENING (${langTag})`;
                 statusDot.style.background = '#3ef58c';
             } else if (state === 'thinking') {
                 robotBody.classList.add('thinking');
-                statusText.textContent = `JARVIS · ANALYZING (${langTag})`;
+                statusText.textContent = `JARVIS · TRANSLATING / ANALYZING (${langTag})`;
                 statusDot.style.background = '#00e5ff';
             } else {
                 statusText.textContent = isMicArmed
-                    ? `JARVIS · LISTENING & SAVING (${langTag})`
+                    ? `JARVIS · LIVE TRANSCRIBER (${langTag})`
                     : `JARVIS · SAY "JARVIS" FIRST`;
                 statusDot.style.background = isMicArmed ? '#3ef58c' : '#ffc72c';
             }
@@ -2190,14 +2394,20 @@
         }
         function isSelfEcho(transcript) {
             if (!lastSpokenText) return false;
-            const normUser = transcript.toLowerCase().replace(/[^a-z0-9àâäéèêëîïôöùûüç\s]/g, '').trim();
-            const normJarvis = lastSpokenText.toLowerCase().replace(/[^a-z0-9àâäéèêëîïôöùûüç\s]/g, '').trim();
-            if (normUser.length < 4) return false;
+            const normUser = transcript.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, '').trim();
+            const normJarvis = lastSpokenText.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, '').trim();
+            if (normUser.length < 3) return false;
             if (normJarvis.includes(normUser)) return true;
             const userWords = normUser.split(/\s+/);
             const jarvisSet = new Set(normJarvis.split(/\s+/));
             const overlap = userWords.filter(w => jarvisSet.has(w)).length;
             return userWords.length >= 4 && (overlap / userWords.length) >= 0.78;
+        }
+        function getRecognitionLanguageForCurrentMode() {
+            if (liveBackstageTranscriberEnabled) {
+                return getActiveTranscriberConfig().srcBcp47;
+            }
+            return currentLang;
         }
         function startRecognizerSafely() {
             if (!recognition || !isMicArmed || isRecognizerRunning || isSpeakingNow) return;
@@ -2207,23 +2417,25 @@
                 return;
             }
             try {
-                recognition.lang = currentLang;
+                recognition.lang = getRecognitionLanguageForCurrentMode();
                 recognition.start();
             } catch (_) {}
         }
+
         const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
         if (SpeechRecognition) {
             recognition = new SpeechRecognition();
             recognition.continuous = false;
             recognition.interimResults = false;
-            recognition.lang = currentLang;
+            recognition.lang = getRecognitionLanguageForCurrentMode();
+
             recognition.onstart = () => {
                 isRecognizerRunning = true;
                 if (isMicArmed && !isSpeakingNow && currentPhase !== 'thinking') {
                     setRobotState('listening');
                 }
             };
-            recognition.onresult = (event) => {
+            recognition.onresult = async (event) => {
                 if (isSpeakingNow || (window.speechSynthesis && window.speechSynthesis.speaking)) {
                     return;
                 }
@@ -2233,48 +2445,58 @@
                 if (isSelfEcho(transcript)) {
                     return;
                 }
-                const detectedLang = detectLanguage(transcript);
-                currentLang = detectedLang;
-                recognition.lang = currentLang;
+
+                const parsed = parseJarvisWakeWord(transcript);
+
+                // If user explicitly addressed "Jarvis", answer their scholarly question
+                if (parsed.addressedToJarvis && !isStudioDictating) {
+                    const detectedLang = detectLanguage(parsed.question || transcript);
+                    currentLang = detectedLang;
+                    if (!parsed.question) {
+                        const namePart = gpsUserName ? ` ${gpsUserName}` : '';
+                        const ack = detectedLang === 'en-US'
+                            ? `Yes${namePart}, I am Jarvis. I am listening—go ahead with your question.`
+                            : `Oui${namePart}, je suis Jarvis. Je t'écoute—pose ta question.`;
+                        showSubtitle(transcript, '👤 YOU');
+                        setTimeout(() => {
+                            showSubtitle(ack);
+                            speakText(ack, detectedLang);
+                        }, 200);
+                        return;
+                    }
+                    const cleaned = parsed.question;
+                    const now = Date.now();
+                    if (cleaned.toLowerCase() === lastProcessedQuery && now - lastProcessedAt < 2200) {
+                        return;
+                    }
+                    lastProcessedQuery = cleaned.toLowerCase();
+                    lastProcessedAt = now;
+                    showSubtitle(`Jarvis, ${cleaned}`, '👤 YOU');
+                    processCommand(cleaned, detectedLang);
+                    return;
+                }
+
                 if (attentiveListeningMode) {
+                    const detectedLang = detectLanguage(transcript);
                     const stripped = transcript.replace(WAKE_WORD_REGEX, '$1').trim() || transcript;
-                    saveAmbientListeningEntry(stripped, detectedLang);
                     handleAttentiveBufferInput(stripped, detectedLang);
                     return;
                 }
-                const parsed = parseJarvisWakeWord(transcript);
-                if (!parsed.addressedToJarvis) {
-                    saveAmbientListeningEntry(transcript, detectedLang);
-                    showSubtitle(
-                        detectedLang === 'en-US'
-                            ? `Saved to memory: "${transcript}" — Say "Jarvis" first when you want me to answer.`
-                            : `Enregistré en mémoire : « ${transcript} » — Dites « Jarvis » en premier pour que je réponde.`,
-                        '🧠 AMBIENT MEMORY SAVED'
-                    );
-                    scheduleSubtitleHide(4200);
+
+                // Backstage Live AI Voice & Transcriber mode
+                if (liveBackstageTranscriberEnabled || isStudioDictating) {
+                    await processLiveTranscriberSegment(transcript, true);
                     return;
                 }
-                if (!parsed.question) {
-                    const namePart = gpsUserName ? ` ${gpsUserName}` : '';
-                    const ack = detectedLang === 'en-US'
-                        ? `Yes${namePart}, I am Jarvis. I am listening—go ahead with your question.`
-                        : `Oui${namePart}, je suis Jarvis. Je t'écoute—pose ta question.`;
-                    showSubtitle(transcript, '👤 YOU');
-                    setTimeout(() => {
-                        showSubtitle(ack);
-                        speakText(ack, detectedLang);
-                    }, 200);
-                    return;
-                }
-                const cleaned = parsed.question;
-                const now = Date.now();
-                if (cleaned.toLowerCase() === lastProcessedQuery && now - lastProcessedAt < 2200) {
-                    return;
-                }
-                lastProcessedQuery = cleaned.toLowerCase();
-                lastProcessedAt = now;
-                showSubtitle(`Jarvis, ${cleaned}`, '👤 YOU');
-                processCommand(cleaned, detectedLang);
+
+                const detectedLang = detectLanguage(transcript);
+                showSubtitle(
+                    detectedLang === 'en-US'
+                        ? `Heard: "${transcript}" — Say "Jarvis" first for Q&A, or enable AI Voice & Transcriber.`
+                        : `Entendu : « ${transcript} » — Dites « Jarvis » en premier pour poser une question.`,
+                    '🎙️ MIC STANDBY'
+                );
+                scheduleSubtitleHide(4200);
             };
             recognition.onend = () => {
                 isRecognizerRunning = false;
@@ -2288,6 +2510,7 @@
                 isRecognizerRunning = false;
                 if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
                     isMicArmed = false;
+                    isStudioDictating = false;
                     updateMicButtonUI();
                     setRobotState('idle');
                     showSubtitle("Please allow microphone access in your browser, then tap the chest microphone again.");
@@ -2299,6 +2522,7 @@
                 }
             };
         }
+
         function handleTextSubmit(event) {
             event.preventDefault();
             const input = document.getElementById('chatInput');
@@ -2375,9 +2599,15 @@
             }
             if (isMicArmed) {
                 isMicArmed = false;
+                isStudioDictating = false;
                 attentiveListeningMode = false;
                 attentiveBuffer = [];
                 clearTimeout(attentiveFlushTimer);
+                const studioBtn = document.getElementById('studioDictateBtn');
+                if (studioBtn) {
+                    studioBtn.classList.remove('recording');
+                    studioBtn.textContent = '🎤 Start Long-Form Dictation';
+                }
                 updateMicButtonUI();
                 stopSpeaking(false);
                 if (activeAbortController) activeAbortController.abort();
@@ -2393,10 +2623,11 @@
                 updateMicButtonUI();
                 stopSpeaking(false);
                 setRobotState('listening');
+                const cfg = getActiveTranscriberConfig();
                 showSubtitle(
-                    currentLang === 'en-US'
-                        ? 'Microphone ON — Listening & saving context. Say "Jarvis" first to ask a question.'
-                        : 'Microphone ALLUMÉ — Écoute et sauvegarde du contexte. Dites « Jarvis » en premier pour poser une question.',
+                    liveBackstageTranscriberEnabled
+                        ? `Microphone ON — Live AI Voice & Transcriber active (${cfg.label}). Speak freely or say "Jarvis" to ask a question.`
+                        : 'Microphone ON — Say "Jarvis" first to ask a question.',
                     '🎤'
                 );
                 scheduleSubtitleHide(5500);
@@ -2468,8 +2699,8 @@
             const asksSelf = /\b(who are you|what are you|introduce yourself|tell me about yourself|qui es[- ]tu|qu'es[- ]tu|présente[- ]toi|presente[- ]toi)\b/i.test(lower);
             if (asksSelf) {
                 return lang === 'en-US'
-                    ? `I am Jarvis, a scholarly humanoid AI created by ${o.name}, a ${o.roleEn}. Say "Jarvis" first anytime you want to talk, and I will answer your questions in English or French across science, AI, math, your custom trained knowledge base, and world knowledge.`
-                    : `Je suis Jarvis, une intelligence artificielle humanoïde érudite créée par ${o.name}, ${o.roleFr}. Dites « Jarvis » en premier dès que vous voulez discuter, et je répondrai à vos questions en français ou en anglais en m'appuyant sur ma base de connaissances et vos textes d'entraînement.`;
+                    ? `I am Jarvis, a scholarly humanoid AI created by ${o.name}, a ${o.roleEn}. Say "Jarvis" first anytime you want to talk, and I will answer your questions in English or French across science, AI, math, your custom trained knowledge base, and live multi-language voice translation.`
+                    : `Je suis Jarvis, une intelligence artificielle humanoïde érudite créée par ${o.name}, ${o.roleFr}. Dites « Jarvis » en premier dès que vous voulez discuter, et je répondrai à vos questions en français ou en anglais en m'appuyant sur ma base de connaissances, vos textes d'entraînement et le traducteur vocal en direct.`;
             }
             for (const item of JARVIS_DATABASE.coreQuestions) {
                 if (item.match.test(lower)) {
@@ -2763,29 +2994,11 @@
                 conversationHistory.shift();
             }
         }
-        function buildAmbientContextReply(memories, lang) {
-            if (!memories || !memories.length) return '';
-            const primary = memories[0];
-            const whenStr = formatRelativeTime(primary.timestamp, lang);
-            if (memories.length === 1) {
-                return lang === 'en-US'
-                    ? `Based on what I heard on the microphone (${whenStr}): "${primary.text}".`
-                    : `D'après ce que j'ai entendu au microphone (${whenStr}) : « ${primary.text} ».`;
-            }
-            const extraList = memories
-                .slice(1)
-                .map(m => `"${m.text}" (${formatRelativeTime(m.timestamp, lang)})`)
-                .join('; ');
-            return lang === 'en-US'
-                ? `Based on what I heard on the microphone (${whenStr}): "${primary.text}". Related notes I also captured: ${extraList}.`
-                : `D'après ce que j'ai entendu au microphone (${whenStr}) : « ${primary.text} ». Autres notes captées : ${extraList}.`;
-        }
         async function processCommand(commandText, lang) {
             stopSpeaking(false);
             if (activeAbortController) activeAbortController.abort();
             activeAbortController = new AbortController();
             recordTurn('user', commandText);
-
             const attentiveReply = detectCarefulListeningCommand(commandText, lang);
             if (attentiveReply) {
                 recordTurn('jarvis', attentiveReply);
@@ -2793,39 +3006,31 @@
                 speakText(attentiveReply, lang);
                 return;
             }
-
             const lengthMode = resolveDesiredLength(commandText);
             const isTeaching = /\b(teach me|learn|explain|how does|how do|help me|study|solve|formula|theorem|math|physics|chemistry|chimistry|biology|apprends[- ]moi|explique|comment|aide[- ]moi|étudie|résous|formule|théorème|mathématiques|physique|chimie|biologie)\b/i.test(commandText);
             const isConversational = conversationHistory.length > 2 || /\b(what do you think|let's discuss|talk about|in your opinion|qu'en penses-tu|discutons|parlons de|à ton avis)\b/i.test(commandText);
 
-            // 1. Check Trained Knowledge Base (Second Memory)
+            // 1. Check Trained Knowledge Base
             const trainedMatches = searchTrainingKnowledge(commandText, 2);
             const trainedReply = formatTrainedAnswer(trainedMatches, lang, lengthMode);
-
-            // 2. Check Ambient Microphone Memory (First Memory)
-            const relatedMemories = findRelatedAmbientMemories(commandText, 3);
-            const ambientContextNote = buildAmbientContextReply(relatedMemories, lang);
-
             if (trainedReply) {
                 lastTopicDiscussed = trainedMatches[0].title;
-                const finalTrained = ambientContextNote ? `${trainedReply}\n\n${ambientContextNote}` : trainedReply;
-                recordTurn('jarvis', finalTrained);
-                showSubtitle(finalTrained, 'J.A.R.V.I.S. · TRAINED MEMORY');
-                speakText(finalTrained, lang);
+                recordTurn('jarvis', trainedReply);
+                showSubtitle(trainedReply, 'J.A.R.V.I.S. · TRAINED MEMORY');
+                speakText(trainedReply, lang);
                 return;
             }
 
-            // 3. Check Built-in Scholar Knowledge
+            // 2. Check Built-in Scholar Knowledge
             const instant = handleInstantKnowledge(commandText, lang, lengthMode);
             if (instant) {
-                const combinedInstant = ambientContextNote ? `${instant}\n\n${ambientContextNote}` : instant;
-                recordTurn('jarvis', combinedInstant);
-                showSubtitle(combinedInstant);
-                speakText(combinedInstant, lang);
+                recordTurn('jarvis', instant);
+                showSubtitle(instant);
+                speakText(instant, lang);
                 return;
             }
 
-            // 4. Conversational Turns
+            // 3. Conversational Turns
             let convo = handleConversationalTurn(commandText, lang);
             if (convo && convo.startsWith('__CONTINUE__:')) {
                 const prevTopic = convo.slice('__CONTINUE__:'.length);
@@ -2839,17 +3044,7 @@
                 return;
             }
 
-            // 5. Personal / Ambient Mic Memory Direct Answer
-            const isPersonalOrMemoryQuery = /\b(my|our|we|i|he|she|they|meeting|room|password|code|number|schedule|plan|today|tonight|tomorrow|bring|buy|call|said|heard|mentioned|mon|ma|mes|notre|nos|je|nous|il|elle|réunion|mot de passe|numéro|programme|aujourd'hui|demain|dit|entendu)\b/i.test(commandText);
-            if (relatedMemories.length > 0 && isPersonalOrMemoryQuery) {
-                lastTopicDiscussed = relatedMemories[0].text;
-                recordTurn('jarvis', ambientContextNote);
-                showSubtitle(ambientContextNote);
-                speakText(ambientContextNote, lang);
-                return;
-            }
-
-            // 6. Online Knowledge Lookup + Scholarly Reasoning Fallback
+            // 4. Online Knowledge Lookup + Scholarly Reasoning Fallback
             setRobotState('thinking');
             try {
                 let searchQuery = commandText;
@@ -2868,11 +3063,6 @@
                         isTeaching,
                         isConversational
                     );
-                    if (ambientContextNote) {
-                        reply = `${ambientContextNote}\n\n${reply}`;
-                    }
-                } else if (ambientContextNote) {
-                    reply = ambientContextNote;
                 } else {
                     reply = buildScholarlyReasoningFallback(commandText, lang);
                 }
@@ -2881,7 +3071,7 @@
                 speakText(reply, lang);
             } catch (error) {
                 if (error.name === 'AbortError') return;
-                const fallbackOffline = ambientContextNote || buildScholarlyReasoningFallback(commandText, lang);
+                const fallbackOffline = buildScholarlyReasoningFallback(commandText, lang);
                 recordTurn('jarvis', fallbackOffline);
                 showSubtitle(fallbackOffline);
                 speakText(fallbackOffline, lang);
@@ -2898,15 +3088,11 @@
                 null
             );
         }
-
         function splitIntoLanguageSegments(text, defaultLang) {
             const cleaned = String(text || '').trim();
             if (!cleaned) return [];
-
-            // Match explicit EN: ... / FR: ... sections (including EN Example: / FR Example:)
             const markerRegex = /\b(EN(?:\s+Example)?|FR(?:\s+Example)?)\s*:\s*/gi;
             const matches = [...cleaned.matchAll(markerRegex)];
-
             if (matches.length > 0) {
                 const segments = [];
                 for (let i = 0; i < matches.length; i++) {
@@ -2919,8 +3105,6 @@
                     const segLang = label.startsWith('FR') ? 'fr-FR' : 'en-US';
                     segments.push({ text: chunk, lang: segLang });
                 }
-
-                // Order matching user language first so they hear their own language immediately
                 const primaryLang = defaultLang === 'fr-FR' ? 'fr-FR' : 'en-US';
                 segments.sort((a, b) => {
                     const aPrimary = a.lang === primaryLang ? 0 : 1;
@@ -2929,10 +3113,8 @@
                 });
                 return segments;
             }
-
-            return [{ text: cleaned, lang: defaultLang === 'fr-FR' ? 'fr-FR' : 'en-US' }];
+            return [{ text: cleaned, lang: defaultLang || 'en-US' }];
         }
-
         function speakText(text, lang) {
             lastSpokenText = text;
             if (!('speechSynthesis' in window)) {
@@ -2941,26 +3123,22 @@
                 if (isMicArmed) startRecognizerSafely();
                 return;
             }
-
             window.speechSynthesis.cancel();
             isSpeakingNow = true;
             if (isRecognizerRunning) {
                 try { recognition.abort(); } catch (_) {}
             }
-
             const segments = splitIntoLanguageSegments(text, lang || currentLang);
             if (!segments.length) {
                 isSpeakingNow = false;
                 setRobotState(isMicArmed ? 'listening' : 'idle');
                 return;
             }
-
             const totalChars = segments.reduce((sum, s) => sum + s.text.length, 0);
             const estimatedSeconds = totalChars / 14;
             const armCycleMs = Math.max(2000, Math.min(3800, (estimatedSeconds * 1000) / 2));
             robotBody.style.setProperty('--arm-speed-left', Math.round(armCycleMs) + 'ms');
             robotBody.style.setProperty('--arm-speed-right', Math.round(armCycleMs * 1.12) + 'ms');
-
             const finishQueue = () => {
                 isSpeakingNow = false;
                 lastSpeechEndedAt = Date.now();
@@ -2970,29 +3148,23 @@
                     setTimeout(() => startRecognizerSafely(), 750);
                 }
             };
-
             segments.forEach((seg, idx) => {
                 const utterance = new SpeechSynthesisUtterance(seg.text);
                 utterance.lang = seg.lang;
                 const bestVoice = pickBestVoice(seg.lang);
                 if (bestVoice) utterance.voice = bestVoice;
                 utterance.rate = seg.lang === 'fr-FR' ? 1.0 : 1.03;
-
                 const isLast = idx === segments.length - 1;
-
                 utterance.onstart = () => {
                     isSpeakingNow = true;
                     setRobotState('speaking');
                 };
-
                 utterance.onend = () => {
                     if (isLast) finishQueue();
                 };
-
                 utterance.onerror = () => {
                     if (isLast) finishQueue();
                 };
-
                 window.speechSynthesis.speak(utterance);
             });
         }
