@@ -889,23 +889,23 @@
     <div id="nameOverlay" class="modal-overlay hidden">
         <div class="modal-card">
             <h2>👋 Welcome to J.A.R.V.I.S.</h2>
-            <p>Enter your name to begin. Always say <strong>"Jarvis"</strong> first before asking a question, or open <strong>🎙️ AI Voice &amp; Transcriber</strong> for live multi-language dictation, translation, and AI reading.</p>
+            <p>Enter your name to begin. Always say <strong>"Jarvis"</strong> first before asking a question, or open <strong>🎙️ AI Voice &amp; Transcriber</strong> for continuous live dictation, translation, and AI reading.</p>
             <input type="text" id="nameInput" placeholder="Your name..." maxlength="24" autocomplete="off">
             <button class="go-btn" onclick="saveNameAndStart()">Start</button>
             <button class="skip-btn" onclick="skipName()">Continue as Guest</button>
         </div>
     </div>
 
-    <!-- AI Voice & Transcriber Modal (Live Backstage Translator & Reader) -->
+    <!-- AI Voice & Transcriber Modal (Continuous Live Backstage Translator & Reader) -->
     <div id="transcriberOverlay" class="modal-overlay hidden">
         <div class="modal-card wide-modal">
             <div class="train-header-row">
                 <h2>🎙️ AI Voice &amp; Transcriber</h2>
                 <button type="button" id="liveBackstageToggleBtn" class="live-toggle-pill active" onclick="toggleLiveBackstageTranscriber()">
-                    🟢 Live Backstage Translator: ON
+                    🟢 Continuous Live Stream: ON
                 </button>
             </div>
-            <p>Long-form dictation, paste, or upload for AI reading. Select your translation direction below—when the microphone is active, Jarvis operates live in the background to transcribe and speak your selected language pair automatically.</p>
+            <p>Continuous non-stop dictation, paste, or upload for AI reading. Even while Jarvis is speaking aloud, the microphone keeps capturing and uploading every incoming word into Source Text without pausing until outside speech finishes.</p>
 
             <div class="train-toolbar">
                 <select id="transcriberLangPair" onchange="onTranscriberPairChange()">
@@ -917,7 +917,7 @@
                     <option value="zh-fr">🇨🇳 Chinese into French 🇫🇷</option>
                 </select>
                 <button type="button" id="studioDictateBtn" class="dictate-btn" onclick="toggleStudioDictation()">
-                    🎤 Start Long-Form Dictation
+                    🎤 Start Continuous Dictation
                 </button>
                 <button type="button" class="train-secondary-btn" onclick="document.getElementById('transcriberFileInput').click()">
                     📄 Upload File (.txt/.md/.csv)
@@ -931,14 +931,14 @@
                         <span id="sourceBoxLabel">Source Text (English)</span>
                         <button type="button" class="train-secondary-btn" style="padding:2px 8px;font-size:0.7rem;" onclick="clearTranscriberBoxes()">Clear</button>
                     </div>
-                    <textarea id="transcriberSourceText" placeholder="Dictate with the mic, paste long text, or upload a document here..."></textarea>
+                    <textarea id="transcriberSourceText" placeholder="Every word from the microphone streams here continuously without pausing while Jarvis speaks..."></textarea>
                 </div>
                 <div>
                     <div class="transcriber-box-label">
                         <span id="targetBoxLabel">AI Translation &amp; Live Speech (French)</span>
                         <span id="transcriberStatusTag" style="font-size:0.7rem;color:#0284c7;">Ready</span>
                     </div>
-                    <textarea id="transcriberTargetText" placeholder="Translated speech & AI reading output will appear here and speak aloud..."></textarea>
+                    <textarea id="transcriberTargetText" placeholder="Translated speech & continuous AI voice output appears here..."></textarea>
                 </div>
             </div>
 
@@ -1177,8 +1177,8 @@
                     id: 'hallucinations-echo-loops',
                     topic: 'Preventing Hallucinations and Voice Echo Loops',
                     match: /\b(hallucinations?\s+and\s+echo\s+loops?|echo\s+loop|prevent.*hallucinations?|boucle\s+d'écho|hallucinations)\b/i,
-                    en: "To prevent hallucinations, assistants ground answers in verified facts, structured knowledge bases, and explicit uncertainty when facts are missing. To prevent voice echo loops in browser robots, the app blocks speech recognition while TTS is speaking, adds a post-speech cooldown, and filters out self-echo transcripts.",
-                    fr: "Pour éviter les hallucinations, on ancre les réponses dans des faits vérifiés et on signale l'incertitude quand l'information manque. Pour éviter les boucles d'écho vocal, on bloque la reconnaissance pendant que le robot parle, on ajoute un délai et on filtre l'auto-écoute."
+                    en: "To prevent hallucinations, assistants ground answers in verified facts, structured knowledge bases, and explicit uncertainty when facts are missing. To prevent voice echo loops in browser robots, the app filters out self-echo transcripts while keeping continuous listening active for external speech.",
+                    fr: "Pour éviter les hallucinations, on ancre les réponses dans des faits vérifiés et on signale l'incertitude quand l'information manque. Pour éviter les boucles d'écho vocal, on filtre l'auto-écoute tout en gardant l'écoute continue active pour la parole extérieure."
                 },
                 {
                     id: 'humanoid-production-scale',
@@ -1358,7 +1358,7 @@
         }
 
         // ============================================================
-        // LIVE AI VOICE & TRANSCRIBER ENGINE (BACKSTAGE + STUDIO)
+        // CONTINUOUS LIVE AI VOICE & TRANSCRIBER ENGINE (NON-STOP STREAM)
         // ============================================================
         const TRANSCRIBER_PAIRS = {
             'en-fr': {
@@ -1420,10 +1420,28 @@
         let liveBackstageTranscriberEnabled = true;
         let isStudioDictating = false;
 
+        // Continuous committed Source Text accumulator + live interim preview
+        let committedSourceText = '';
+        let currentInterimSourceText = '';
+
+        // Non-blocking sequential translation & speech queue so Jarvis reads on and on without pausing the mic
+        const liveTranslationQueue = [];
+        let isProcessingTranslationQueue = false;
+        const speechPlaybackQueue = [];
+        const recentSpokenHistory = [];
+
         function getActiveTranscriberConfig() {
             const sel = document.getElementById('transcriberLangPair');
             const key = sel ? sel.value : 'en-fr';
             return TRANSCRIBER_PAIRS[key] || TRANSCRIBER_PAIRS['en-fr'];
+        }
+
+        function syncSourceBoxDisplay() {
+            const srcBox = document.getElementById('transcriberSourceText');
+            if (!srcBox) return;
+            const combined = [committedSourceText, currentInterimSourceText].filter(Boolean).join(' ').trim();
+            srcBox.value = combined;
+            srcBox.scrollTop = srcBox.scrollHeight;
         }
 
         function onTranscriberPairChange() {
@@ -1432,9 +1450,9 @@
             const tgtLabel = document.getElementById('targetBoxLabel');
             if (srcLabel) srcLabel.textContent = `Source Text (${cfg.srcName})`;
             if (tgtLabel) tgtLabel.textContent = `AI Translation & Live Speech (${cfg.tgtName})`;
-            if (recognition && liveBackstageTranscriberEnabled && isMicArmed && !isSpeakingNow) {
+            if (recognition && liveBackstageTranscriberEnabled && isMicArmed) {
                 try { recognition.abort(); } catch (_) {}
-                setTimeout(() => startRecognizerSafely(), 250);
+                setTimeout(() => startRecognizerSafely(), 150);
             }
             setRobotState(currentPhase);
         }
@@ -1445,18 +1463,19 @@
             if (btn) {
                 btn.classList.toggle('active', liveBackstageTranscriberEnabled);
                 btn.textContent = liveBackstageTranscriberEnabled
-                    ? '🟢 Live Backstage Translator: ON'
-                    : '⚪ Live Backstage Translator: OFF';
+                    ? '🟢 Continuous Live Stream: ON'
+                    : '⚪ Continuous Live Stream: OFF';
             }
-            if (recognition && isMicArmed && !isSpeakingNow) {
+            if (recognition && isMicArmed) {
                 try { recognition.abort(); } catch (_) {}
-                setTimeout(() => startRecognizerSafely(), 250);
+                setTimeout(() => startRecognizerSafely(), 150);
             }
             setRobotState(currentPhase);
         }
 
         function openTranscriberModal() {
             onTranscriberPairChange();
+            syncSourceBoxDisplay();
             document.getElementById('transcriberOverlay').classList.remove('hidden');
         }
 
@@ -1465,9 +1484,15 @@
         }
 
         function clearTranscriberBoxes() {
-            document.getElementById('transcriberSourceText').value = '';
-            document.getElementById('transcriberTargetText').value = '';
-            document.getElementById('transcriberStatusTag').textContent = 'Cleared';
+            committedSourceText = '';
+            currentInterimSourceText = '';
+            liveTranslationQueue.length = 0;
+            const srcBox = document.getElementById('transcriberSourceText');
+            const tgtBox = document.getElementById('transcriberTargetText');
+            const statusTag = document.getElementById('transcriberStatusTag');
+            if (srcBox) srcBox.value = '';
+            if (tgtBox) tgtBox.value = '';
+            if (statusTag) statusTag.textContent = 'Cleared';
         }
 
         function toggleStudioDictation() {
@@ -1480,14 +1505,14 @@
                 isStudioDictating = true;
                 if (btn) {
                     btn.classList.add('recording');
-                    btn.textContent = '🛑 Stop Live Dictation';
+                    btn.textContent = '🛑 Stop Continuous Dictation';
                 }
                 toggleMic();
             } else {
                 isStudioDictating = false;
                 if (btn) {
                     btn.classList.remove('recording');
-                    btn.textContent = '🎤 Start Long-Form Dictation';
+                    btn.textContent = '🎤 Start Continuous Dictation';
                 }
                 toggleMic();
             }
@@ -1500,7 +1525,9 @@
             reader.onload = async (e) => {
                 const content = String(e.target?.result || '').trim();
                 if (!content) return;
-                document.getElementById('transcriberSourceText').value = content;
+                committedSourceText = content;
+                currentInterimSourceText = '';
+                syncSourceBoxDisplay();
                 document.getElementById('transcriberStatusTag').textContent = `Loaded: ${file.name}`;
                 await translateAndSpeakManual();
                 event.target.value = '';
@@ -1542,7 +1569,6 @@
             const translatedParts = [];
             for (const chunk of chunks) {
                 let translatedChunk = '';
-                // Primary: Google Translate GTX endpoint (supports EN, FR, ES, ZH cleanly)
                 try {
                     const gUrl = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${encodeURIComponent(cfg.srcCode)}&tl=${encodeURIComponent(cfg.tgtCode)}&dt=t&q=${encodeURIComponent(chunk)}`;
                     const res = await fetch(gUrl);
@@ -1554,7 +1580,6 @@
                     }
                 } catch (_) {}
 
-                // Fallback: MyMemory Translation API
                 if (!translatedChunk) {
                     try {
                         const mmUrl = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(chunk)}&langpair=${encodeURIComponent(cfg.srcCode)}|${encodeURIComponent(cfg.tgtCode)}`;
@@ -1573,37 +1598,57 @@
             return translatedParts.join(' ');
         }
 
-        async function processLiveTranscriberSegment(spokenText, autoSpeak = true) {
+        // Enqueues every final outside speech segment continuously without interrupting or pausing the mic
+        function enqueueLiveTranscriberSegment(spokenText, autoSpeak = true) {
             const cleaned = (spokenText || '').trim();
             if (!cleaned) return;
             const cfg = getActiveTranscriberConfig();
-            const srcBox = document.getElementById('transcriberSourceText');
-            const tgtBox = document.getElementById('transcriberTargetText');
-            const statusTag = document.getElementById('transcriberStatusTag');
 
-            if (srcBox) {
-                srcBox.value = srcBox.value.trim() ? `${srcBox.value.trim()}\n${cleaned}` : cleaned;
-                srcBox.scrollTop = srcBox.scrollHeight;
+            // Immediately append every word into Source Text with zero pause
+            committedSourceText = committedSourceText
+                ? `${committedSourceText} ${cleaned}`
+                : cleaned;
+            currentInterimSourceText = '';
+            syncSourceBoxDisplay();
+
+            liveTranslationQueue.push({ text: cleaned, cfg, autoSpeak });
+            drainLiveTranslationQueue();
+        }
+
+        async function drainLiveTranslationQueue() {
+            if (isProcessingTranslationQueue) return;
+            isProcessingTranslationQueue = true;
+
+            while (liveTranslationQueue.length > 0) {
+                const job = liveTranslationQueue.shift();
+                const tgtBox = document.getElementById('transcriberTargetText');
+                const statusTag = document.getElementById('transcriberStatusTag');
+
+                if (statusTag) statusTag.textContent = `Translating (${job.cfg.label})...`;
+                if (!isSpeakingNow) setRobotState('thinking');
+
+                const translated = await translateTextWithBackstageAI(job.text, job.cfg);
+
+                if (tgtBox) {
+                    tgtBox.value = tgtBox.value.trim()
+                        ? `${tgtBox.value.trim()} ${translated}`
+                        : translated;
+                    tgtBox.scrollTop = tgtBox.scrollHeight;
+                }
+                if (statusTag) statusTag.textContent = `Live Stream (${job.cfg.label})`;
+
+                showMemoryLoggedToast(translated, `🎙️ ${job.cfg.srcName}→${job.cfg.tgtName}`);
+                showSubtitle(`${job.text}\n➔ ${translated}`, `🎙️ LIVE CONTINUOUS TRANSLATOR (${job.cfg.label.toUpperCase()})`);
+
+                if (job.autoSpeak && translated) {
+                    // Queue speech sequentially without canceling currently playing audio or stopping the mic
+                    enqueueSpeechWithoutStoppingMic(translated, job.cfg.tgtBcp47);
+                } else if (!isSpeakingNow) {
+                    setRobotState(isMicArmed ? 'listening' : 'idle');
+                }
             }
-            if (statusTag) statusTag.textContent = `Translating (${cfg.label})...`;
-            setRobotState('thinking');
 
-            const translated = await translateTextWithBackstageAI(cleaned, cfg);
-
-            if (tgtBox) {
-                tgtBox.value = tgtBox.value.trim() ? `${tgtBox.value.trim()}\n${translated}` : translated;
-                tgtBox.scrollTop = tgtBox.scrollHeight;
-            }
-            if (statusTag) statusTag.textContent = `Live (${cfg.label})`;
-
-            showMemoryLoggedToast(translated, `🎙️ ${cfg.srcName}→${cfg.tgtName}`);
-            showSubtitle(`${cleaned}\n➔ ${translated}`, `🎙️ LIVE TRANSLATOR (${cfg.label.toUpperCase()})`);
-
-            if (autoSpeak && translated) {
-                speakText(translated, cfg.tgtBcp47);
-            } else {
-                setRobotState(isMicArmed ? 'listening' : 'idle');
-            }
+            isProcessingTranslationQueue = false;
         }
 
         async function translateAndSpeakManual() {
@@ -1615,9 +1660,11 @@
                 alert('Please dictate, paste, or upload text first.');
                 return;
             }
+            committedSourceText = text;
+            currentInterimSourceText = '';
             const cfg = getActiveTranscriberConfig();
             if (statusTag) statusTag.textContent = `Translating (${cfg.label})...`;
-            setRobotState('thinking');
+            if (!isSpeakingNow) setRobotState('thinking');
 
             const translated = await translateTextWithBackstageAI(text, cfg);
             if (tgtBox) tgtBox.value = translated;
@@ -2175,7 +2222,7 @@
             }
             closeNameOverlay();
             startGpsTracking();
-            showSubtitle(`Welcome ${raw}! My name is Jarvis. Say "Jarvis" first before asking a question, or tap the mic to use Live AI Voice & Transcriber.`);
+            showSubtitle(`Welcome ${raw}! My name is Jarvis. Say "Jarvis" first before asking a question, or tap the mic for continuous live voice transcription & translation.`);
             scheduleSubtitleHide(8000);
         }
         function skipName() {
@@ -2185,7 +2232,7 @@
             }
             closeNameOverlay();
             startGpsTracking();
-            showSubtitle('Welcome! My name is Jarvis. Say "Jarvis" first before asking a question, or tap the mic for Live AI Voice & Transcriber.');
+            showSubtitle('Welcome! My name is Jarvis. Say "Jarvis" first before asking a question, or tap the mic for continuous live voice transcription & translation.');
             scheduleSubtitleHide(8000);
         }
         function toggleVideoMode() {
@@ -2218,7 +2265,7 @@
         });
 
         // ============================================================
-        // SPEECH RECOGNITION, WAKE WORD & LIVE BACKSTAGE VOICE ENGINE
+        // CONTINUOUS SPEECH RECOGNITION, WAKE WORD & NON-STOP LIVE VOICE
         // ============================================================
         const robotBody   = document.getElementById('robotBody');
         const micBtn      = document.getElementById('micBtn');
@@ -2329,7 +2376,9 @@
                 : (currentLang === 'en-US' ? 'EN' : 'FR');
             if (state === 'speaking') {
                 robotBody.classList.add('speaking');
-                statusText.textContent = `JARVIS · SPEAKING (${langTag})`;
+                statusText.textContent = isMicArmed
+                    ? `JARVIS · SPEAKING & LISTENING LIVE (${langTag})`
+                    : `JARVIS · SPEAKING (${langTag})`;
                 statusDot.style.background = '#ffc72c';
             } else if (state === 'listening') {
                 robotBody.classList.add('listening');
@@ -2392,16 +2441,29 @@
             if (enScore === 0 && frScore === 0) return currentLang;
             return enScore > frScore ? 'en-US' : 'fr-FR';
         }
+        function recordSpokenOutput(text) {
+            const norm = (text || '').toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, '').trim();
+            if (!norm) return;
+            recentSpokenHistory.push({ norm, at: Date.now() });
+            if (recentSpokenHistory.length > 10) recentSpokenHistory.shift();
+        }
         function isSelfEcho(transcript) {
-            if (!lastSpokenText) return false;
-            const normUser = transcript.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, '').trim();
-            const normJarvis = lastSpokenText.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, '').trim();
+            const normUser = (transcript || '').toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, '').trim();
             if (normUser.length < 3) return false;
-            if (normJarvis.includes(normUser)) return true;
-            const userWords = normUser.split(/\s+/);
-            const jarvisSet = new Set(normJarvis.split(/\s+/));
-            const overlap = userWords.filter(w => jarvisSet.has(w)).length;
-            return userWords.length >= 4 && (overlap / userWords.length) >= 0.78;
+            const now = Date.now();
+            const activePool = [
+                lastSpokenText.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, '').trim(),
+                ...recentSpokenHistory.filter(x => now - x.at < 20000).map(x => x.norm)
+            ].filter(Boolean);
+
+            for (const normJarvis of activePool) {
+                if (normJarvis.includes(normUser)) return true;
+                const userWords = normUser.split(/\s+/);
+                const jarvisSet = new Set(normJarvis.split(/\s+/));
+                const overlap = userWords.filter(w => jarvisSet.has(w)).length;
+                if (userWords.length >= 4 && (overlap / userWords.length) >= 0.80) return true;
+            }
+            return false;
         }
         function getRecognitionLanguageForCurrentMode() {
             if (liveBackstageTranscriberEnabled) {
@@ -2409,13 +2471,9 @@
             }
             return currentLang;
         }
+        // Starts and keeps the microphone running continuously even while Jarvis is speaking
         function startRecognizerSafely() {
-            if (!recognition || !isMicArmed || isRecognizerRunning || isSpeakingNow) return;
-            if (window.speechSynthesis && window.speechSynthesis.speaking) return;
-            if (Date.now() - lastSpeechEndedAt < 650) {
-                setTimeout(() => startRecognizerSafely(), 400);
-                return;
-            }
+            if (!recognition || !isMicArmed || isRecognizerRunning) return;
             try {
                 recognition.lang = getRecognitionLanguageForCurrentMode();
                 recognition.start();
@@ -2425,8 +2483,9 @@
         const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
         if (SpeechRecognition) {
             recognition = new SpeechRecognition();
-            recognition.continuous = false;
-            recognition.interimResults = false;
+            // Continuous + interimResults ensures the microphone never pauses while Jarvis speaks
+            recognition.continuous = true;
+            recognition.interimResults = true;
             recognition.lang = getRecognitionLanguageForCurrentMode();
 
             recognition.onstart = () => {
@@ -2435,74 +2494,91 @@
                     setRobotState('listening');
                 }
             };
-            recognition.onresult = async (event) => {
-                if (isSpeakingNow || (window.speechSynthesis && window.speechSynthesis.speaking)) {
-                    return;
-                }
-                const lastIdx = event.results.length - 1;
-                const transcript = (event.results[lastIdx]?.[0]?.transcript || '').trim();
-                if (!transcript) return;
-                if (isSelfEcho(transcript)) {
-                    return;
-                }
+            recognition.onresult = (event) => {
+                let interimBatch = '';
 
-                const parsed = parseJarvisWakeWord(transcript);
+                for (let i = event.resultIndex; i < event.results.length; i++) {
+                    const res = event.results[i];
+                    const segmentText = (res[0]?.transcript || '').trim();
+                    if (!segmentText) continue;
 
-                // If user explicitly addressed "Jarvis", answer their scholarly question
-                if (parsed.addressedToJarvis && !isStudioDictating) {
-                    const detectedLang = detectLanguage(parsed.question || transcript);
-                    currentLang = detectedLang;
-                    if (!parsed.question) {
-                        const namePart = gpsUserName ? ` ${gpsUserName}` : '';
-                        const ack = detectedLang === 'en-US'
-                            ? `Yes${namePart}, I am Jarvis. I am listening—go ahead with your question.`
-                            : `Oui${namePart}, je suis Jarvis. Je t'écoute—pose ta question.`;
-                        showSubtitle(transcript, '👤 YOU');
-                        setTimeout(() => {
+                    if (!res.isFinal) {
+                        interimBatch += (interimBatch ? ' ' : '') + segmentText;
+                        continue;
+                    }
+
+                    // Finalized phrase received from the outside microphone
+                    if (isSelfEcho(segmentText)) {
+                        currentInterimSourceText = '';
+                        syncSourceBoxDisplay();
+                        continue;
+                    }
+
+                    const parsed = parseJarvisWakeWord(segmentText);
+
+                    // If user explicitly addressed "Jarvis", answer their scholarly question
+                    if (parsed.addressedToJarvis && !isStudioDictating) {
+                        currentInterimSourceText = '';
+                        const detectedLang = detectLanguage(parsed.question || segmentText);
+                        currentLang = detectedLang;
+                        if (!parsed.question) {
+                            const namePart = gpsUserName ? ` ${gpsUserName}` : '';
+                            const ack = detectedLang === 'en-US'
+                                ? `Yes${namePart}, I am Jarvis. I am listening—go ahead with your question.`
+                                : `Oui${namePart}, je suis Jarvis. Je t'écoute—pose ta question.`;
+                            showSubtitle(segmentText, '👤 YOU');
                             showSubtitle(ack);
                             speakText(ack, detectedLang);
-                        }, 200);
-                        return;
+                            continue;
+                        }
+                        const cleaned = parsed.question;
+                        const now = Date.now();
+                        if (cleaned.toLowerCase() === lastProcessedQuery && now - lastProcessedAt < 2200) {
+                            continue;
+                        }
+                        lastProcessedQuery = cleaned.toLowerCase();
+                        lastProcessedAt = now;
+                        showSubtitle(`Jarvis, ${cleaned}`, '👤 YOU');
+                        processCommand(cleaned, detectedLang);
+                        continue;
                     }
-                    const cleaned = parsed.question;
-                    const now = Date.now();
-                    if (cleaned.toLowerCase() === lastProcessedQuery && now - lastProcessedAt < 2200) {
-                        return;
+
+                    if (attentiveListeningMode) {
+                        currentInterimSourceText = '';
+                        const detectedLang = detectLanguage(segmentText);
+                        const stripped = segmentText.replace(WAKE_WORD_REGEX, '$1').trim() || segmentText;
+                        handleAttentiveBufferInput(stripped, detectedLang);
+                        continue;
                     }
-                    lastProcessedQuery = cleaned.toLowerCase();
-                    lastProcessedAt = now;
-                    showSubtitle(`Jarvis, ${cleaned}`, '👤 YOU');
-                    processCommand(cleaned, detectedLang);
-                    return;
+
+                    // Continuous Live AI Voice & Transcriber: immediately upload every word into Source Text without pausing
+                    if (liveBackstageTranscriberEnabled || isStudioDictating) {
+                        enqueueLiveTranscriberSegment(segmentText, true);
+                        continue;
+                    }
+
+                    const detectedLang = detectLanguage(segmentText);
+                    showSubtitle(
+                        detectedLang === 'en-US'
+                            ? `Heard: "${segmentText}" — Say "Jarvis" first for Q&A, or enable AI Voice & Transcriber.`
+                            : `Entendu : « ${segmentText} » — Dites « Jarvis » en premier pour poser une question.`,
+                        '🎙️ MIC STANDBY'
+                    );
+                    scheduleSubtitleHide(4200);
                 }
 
-                if (attentiveListeningMode) {
-                    const detectedLang = detectLanguage(transcript);
-                    const stripped = transcript.replace(WAKE_WORD_REGEX, '$1').trim() || transcript;
-                    handleAttentiveBufferInput(stripped, detectedLang);
-                    return;
+                // Stream live interim words directly into Source Text while the outside speaker is still talking
+                if ((liveBackstageTranscriberEnabled || isStudioDictating) && interimBatch && !isSelfEcho(interimBatch)) {
+                    currentInterimSourceText = interimBatch;
+                    syncSourceBoxDisplay();
                 }
-
-                // Backstage Live AI Voice & Transcriber mode
-                if (liveBackstageTranscriberEnabled || isStudioDictating) {
-                    await processLiveTranscriberSegment(transcript, true);
-                    return;
-                }
-
-                const detectedLang = detectLanguage(transcript);
-                showSubtitle(
-                    detectedLang === 'en-US'
-                        ? `Heard: "${transcript}" — Say "Jarvis" first for Q&A, or enable AI Voice & Transcriber.`
-                        : `Entendu : « ${transcript} » — Dites « Jarvis » en premier pour poser une question.`,
-                    '🎙️ MIC STANDBY'
-                );
-                scheduleSubtitleHide(4200);
             };
             recognition.onend = () => {
                 isRecognizerRunning = false;
-                if (isMicArmed && !isSpeakingNow && currentPhase !== 'thinking') {
-                    setTimeout(() => startRecognizerSafely(), 300);
-                } else if (!isMicArmed && currentPhase === 'listening') {
+                // Immediately restart recognition if the mic is still armed (even if Jarvis is currently speaking)
+                if (isMicArmed) {
+                    setTimeout(() => startRecognizerSafely(), 120);
+                } else if (currentPhase === 'listening') {
                     setRobotState('idle');
                 }
             };
@@ -2517,8 +2593,8 @@
                     scheduleSubtitleHide(7000);
                     return;
                 }
-                if (isMicArmed && !isSpeakingNow && currentPhase !== 'thinking') {
-                    setTimeout(() => startRecognizerSafely(), 450);
+                if (isMicArmed) {
+                    setTimeout(() => startRecognizerSafely(), 200);
                 }
             };
         }
@@ -2602,11 +2678,13 @@
                 isStudioDictating = false;
                 attentiveListeningMode = false;
                 attentiveBuffer = [];
+                currentInterimSourceText = '';
+                syncSourceBoxDisplay();
                 clearTimeout(attentiveFlushTimer);
                 const studioBtn = document.getElementById('studioDictateBtn');
                 if (studioBtn) {
                     studioBtn.classList.remove('recording');
-                    studioBtn.textContent = '🎤 Start Long-Form Dictation';
+                    studioBtn.textContent = '🎤 Start Continuous Dictation';
                 }
                 updateMicButtonUI();
                 stopSpeaking(false);
@@ -2621,12 +2699,11 @@
             } else {
                 isMicArmed = true;
                 updateMicButtonUI();
-                stopSpeaking(false);
                 setRobotState('listening');
                 const cfg = getActiveTranscriberConfig();
                 showSubtitle(
                     liveBackstageTranscriberEnabled
-                        ? `Microphone ON — Live AI Voice & Transcriber active (${cfg.label}). Speak freely or say "Jarvis" to ask a question.`
+                        ? `Microphone ON — Continuous Live Stream (${cfg.label}). Every incoming word writes continuously even while Jarvis speaks.`
                         : 'Microphone ON — Say "Jarvis" first to ask a question.',
                     '🎤'
                 );
@@ -2699,8 +2776,8 @@
             const asksSelf = /\b(who are you|what are you|introduce yourself|tell me about yourself|qui es[- ]tu|qu'es[- ]tu|présente[- ]toi|presente[- ]toi)\b/i.test(lower);
             if (asksSelf) {
                 return lang === 'en-US'
-                    ? `I am Jarvis, a scholarly humanoid AI created by ${o.name}, a ${o.roleEn}. Say "Jarvis" first anytime you want to talk, and I will answer your questions in English or French across science, AI, math, your custom trained knowledge base, and live multi-language voice translation.`
-                    : `Je suis Jarvis, une intelligence artificielle humanoïde érudite créée par ${o.name}, ${o.roleFr}. Dites « Jarvis » en premier dès que vous voulez discuter, et je répondrai à vos questions en français ou en anglais en m'appuyant sur ma base de connaissances, vos textes d'entraînement et le traducteur vocal en direct.`;
+                    ? `I am Jarvis, a scholarly humanoid AI created by ${o.name}, a ${o.roleEn}. Say "Jarvis" first anytime you want to talk, and I will answer your questions in English or French across science, AI, math, your custom trained knowledge base, and continuous live multi-language voice translation.`
+                    : `Je suis Jarvis, une intelligence artificielle humanoïde érudite créée par ${o.name}, ${o.roleFr}. Dites « Jarvis » en premier dès que vous voulez discuter, et je répondrai à vos questions en français ou en anglais en m'appuyant sur ma base de connaissances, vos textes d'entraînement et le traducteur vocal continu en direct.`;
             }
             for (const item of JARVIS_DATABASE.coreQuestions) {
                 if (item.match.test(lower)) {
@@ -3115,66 +3192,83 @@
             }
             return [{ text: cleaned, lang: defaultLang || 'en-US' }];
         }
-        function speakText(text, lang) {
+        // Enqueues speech segments so Jarvis reads continuously on and on without pausing or aborting the microphone
+        function enqueueSpeechWithoutStoppingMic(text, lang) {
             lastSpokenText = text;
+            recordSpokenOutput(text);
             if (!('speechSynthesis' in window)) {
                 scheduleSubtitleHide(12000);
                 setRobotState(isMicArmed ? 'listening' : 'idle');
-                if (isMicArmed) startRecognizerSafely();
                 return;
-            }
-            window.speechSynthesis.cancel();
-            isSpeakingNow = true;
-            if (isRecognizerRunning) {
-                try { recognition.abort(); } catch (_) {}
             }
             const segments = splitIntoLanguageSegments(text, lang || currentLang);
-            if (!segments.length) {
-                isSpeakingNow = false;
-                setRobotState(isMicArmed ? 'listening' : 'idle');
-                return;
+            if (!segments.length) return;
+
+            for (const seg of segments) {
+                speechPlaybackQueue.push(seg);
             }
-            const totalChars = segments.reduce((sum, s) => sum + s.text.length, 0);
-            const estimatedSeconds = totalChars / 14;
-            const armCycleMs = Math.max(2000, Math.min(3800, (estimatedSeconds * 1000) / 2));
-            robotBody.style.setProperty('--arm-speed-left', Math.round(armCycleMs) + 'ms');
-            robotBody.style.setProperty('--arm-speed-right', Math.round(armCycleMs * 1.12) + 'ms');
-            const finishQueue = () => {
-                isSpeakingNow = false;
+            pumpSpeechPlaybackQueue();
+        }
+        function pumpSpeechPlaybackQueue() {
+            if (isSpeakingNow) return;
+            if (!speechPlaybackQueue.length) {
                 lastSpeechEndedAt = Date.now();
                 setRobotState(isMicArmed ? 'listening' : 'idle');
                 scheduleSubtitleHide(11000);
-                if (isMicArmed) {
-                    setTimeout(() => startRecognizerSafely(), 750);
+                return;
+            }
+            const seg = speechPlaybackQueue.shift();
+            const estimatedSeconds = seg.text.length / 14;
+            const armCycleMs = Math.max(2000, Math.min(3800, (estimatedSeconds * 1000) / 2));
+            robotBody.style.setProperty('--arm-speed-left', Math.round(armCycleMs) + 'ms');
+            robotBody.style.setProperty('--arm-speed-right', Math.round(armCycleMs * 1.12) + 'ms');
+
+            const utterance = new SpeechSynthesisUtterance(seg.text);
+            utterance.lang = seg.lang;
+            const bestVoice = pickBestVoice(seg.lang);
+            if (bestVoice) utterance.voice = bestVoice;
+            utterance.rate = seg.lang === 'fr-FR' ? 1.0 : 1.03;
+
+            utterance.onstart = () => {
+                isSpeakingNow = true;
+                setRobotState('speaking');
+                // Ensure microphone stays running during speech
+                if (isMicArmed && !isRecognizerRunning) {
+                    startRecognizerSafely();
                 }
             };
-            segments.forEach((seg, idx) => {
-                const utterance = new SpeechSynthesisUtterance(seg.text);
-                utterance.lang = seg.lang;
-                const bestVoice = pickBestVoice(seg.lang);
-                if (bestVoice) utterance.voice = bestVoice;
-                utterance.rate = seg.lang === 'fr-FR' ? 1.0 : 1.03;
-                const isLast = idx === segments.length - 1;
-                utterance.onstart = () => {
-                    isSpeakingNow = true;
-                    setRobotState('speaking');
-                };
-                utterance.onend = () => {
-                    if (isLast) finishQueue();
-                };
-                utterance.onerror = () => {
-                    if (isLast) finishQueue();
-                };
-                window.speechSynthesis.speak(utterance);
-            });
+            utterance.onend = () => {
+                isSpeakingNow = false;
+                pumpSpeechPlaybackQueue();
+            };
+            utterance.onerror = () => {
+                isSpeakingNow = false;
+                pumpSpeechPlaybackQueue();
+            };
+            window.speechSynthesis.speak(utterance);
+        }
+        function speakText(text, lang) {
+            lastSpokenText = text;
+            recordSpokenOutput(text);
+            if (!('speechSynthesis' in window)) {
+                scheduleSubtitleHide(12000);
+                setRobotState(isMicArmed ? 'listening' : 'idle');
+                return;
+            }
+            speechPlaybackQueue.length = 0;
+            window.speechSynthesis.cancel();
+            isSpeakingNow = false;
+            enqueueSpeechWithoutStoppingMic(text, lang);
         }
         function stopSpeaking(resumeMicIfArmed = true) {
+            speechPlaybackQueue.length = 0;
+            liveTranslationQueue.length = 0;
             isSpeakingNow = false;
             lastSpeechEndedAt = Date.now();
             if ('speechSynthesis' in window) window.speechSynthesis.cancel();
             setRobotState(isMicArmed ? 'listening' : 'idle');
-            if (resumeMicIfArmed && isMicArmed) {
-                setTimeout(() => startRecognizerSafely(), 600);
+            if (resumeMicIfArmed && isMicArmed && !isRecognizerRunning) {
+                startRecognizerSafely();
             }
         }
         document.getElementById('micBtn').addEventListener('click', (e) => e.stopPropagation());
