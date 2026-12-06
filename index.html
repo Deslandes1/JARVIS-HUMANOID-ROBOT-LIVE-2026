@@ -793,7 +793,6 @@
         const sourceText = document.getElementById('sourceText');
 
         // --- AUTO-TRANSLATE ON EVERY INPUT ---
-        // This handles both mic dictation and typing/pasting
         sourceText.addEventListener('input', () => {
             if (!continuousLiveStream) return;
             const text = sourceText.value.trim();
