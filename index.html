@@ -780,7 +780,9 @@
         let recognition = null;
         let langLock = 'auto';
         let answerDepth = 'auto';
-        let continuousLiveStream = true; // New toggle state for dictation
+        let continuousLiveStream = true;
+        let lastTranscribedLength = 0;
+        let translationInProgress = false;
 
         const robotBody = document.getElementById('robotBody');
         const chestMic = document.getElementById('chestMic');
@@ -935,7 +937,7 @@
         
         async function translateAndSpeak() {
             const source = document.getElementById('sourceText').value;
-            if (!source) return alert("Please enter text to translate.");
+            if (!source) return;
             
             const langCode = translationLang.value;
             let targetLangName = "French";
@@ -1032,7 +1034,7 @@
             }
         }
 
-        // --- CONTINUOUS MICROPHONE LOGIC (SMART ROUTING) ---
+        // --- SMART CONTINUOUS MICROPHONE WITH 1-STEP-BEHIND TRANSLATION ---
         function toggleListening() {
             if (isListening) {
                 if (recognition) recognition.stop();
@@ -1047,7 +1049,7 @@
                 const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
                 recognition = new SpeechRecognition();
                 recognition.continuous = true; 
-                recognition.interimResults = true;
+                recognition.interimResults = false; // Only process final chunks
                 recognition.lang = 'en-US';
 
                 recognition.onstart = () => {
@@ -1056,13 +1058,13 @@
                     robotBody.classList.add('listening');
                     
                     if (continuousLiveStream) {
-                        statusText.textContent = "J.A.R.V.I.S. · TRANSCRIBING (LIVE)...";
+                        statusText.textContent = "J.A.R.V.I.S. · TRANSCRIBING & TRANSLATING...";
                     } else {
                         statusText.textContent = "J.A.R.V.I.S. · LISTENING TO YOU...";
                     }
                 };
 
-                recognition.onresult = (event) => {
+                recognition.onresult = async (event) => {
                     let finalTranscript = '';
                     for (let i = event.resultIndex; i < event.results.length; ++i) {
                         if (event.results[i].isFinal) {
@@ -1072,14 +1074,35 @@
                     
                     if (finalTranscript) {
                         if (continuousLiveStream) {
-                            // Route to Transcriber Studio
+                            // 1. Append to Source
                             const sourceBox = document.getElementById('sourceText');
                             sourceBox.value += (sourceBox.value ? ' ' : '') + finalTranscript;
                             sourceBox.scrollTop = sourceBox.scrollHeight;
                             
-                            // Automatically translate if the modal is open
-                            if (!document.getElementById('transcriberModal').classList.contains('hidden')) {
-                                translateAndSpeak();
+                            // 2. Translate & Speak Live
+                            if (!translationInProgress) {
+                                translationInProgress = true;
+                                const langCode = translationLang.value;
+                                let targetLangName = "French";
+                                if (langCode === 'en-es') targetLangName = "Spanish";
+                                if (langCode === 'en-zh') targetLangName = "Chinese";
+                                if (langCode === 'fr-en') targetLangName = "English";
+                                if (langCode === 'fr-es') targetLangName = "Spanish";
+                                if (langCode === 'fr-zh') targetLangName = "Chinese";
+                                if (langCode === 'fr-pt') targetLangName = "Portuguese";
+                                if (langCode === 'pt-en') targetLangName = "English";
+                                if (langCode === 'pt-fr') targetLangName = "French";
+                                if (langCode === 'pt-es') targetLangName = "Spanish";
+
+                                const outputBox = document.getElementById('outputText');
+                                const prompt = `Translate the following text into ${targetLangName}. Output only the translation, no conversational text: "${finalTranscript}"`;
+                                
+                                askJarvisBrain(prompt).then(translation => {
+                                    outputBox.value += (outputBox.value ? ' ' : '') + translation;
+                                    outputBox.scrollTop = outputBox.scrollHeight;
+                                    speakText(translation);
+                                    translationInProgress = false;
+                                });
                             }
                         } else {
                             // Route to Jarvis Chat
