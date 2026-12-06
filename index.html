@@ -529,6 +529,7 @@
     
     <div class="stage">
         <div class="robot-wrap" id="robotWrap">
+            <!-- FULLY RESTORED HUMANOID ROBOT SVG -->
             <svg id="robotBody" class="robot-svg" viewBox="0 0 240 500" xmlns="http://www.w3.org/2000/svg">
                 <defs>
                     <linearGradient id="goldBody" x1="0" y1="0" x2="1" y2="1">
@@ -582,23 +583,63 @@
                 <!-- Floor Glow -->
                 <ellipse cx="120" cy="480" rx="90" ry="15" fill="url(#floorGlow)"/>
 
+                <!-- Halo Ring -->
+                <g class="halo-ring">
+                    <ellipse cx="120" cy="250" rx="100" ry="30" fill="none" stroke="#FFC72C" stroke-width="1.5" stroke-dasharray="10 15" opacity="0.4"/>
+                </g>
+
+                <!-- Legs -->
+                <g class="leg-left">
+                    <rect x="85" y="300" width="20" height="120" fill="url(#goldLimb)" stroke="#4A2E00" stroke-width="2"/>
+                    <rect x="80" y="420" width="30" height="20" rx="5" fill="url(#goldArmor)" stroke="#4A2E00" stroke-width="2"/>
+                    <circle cx="95" cy="300" r="10" fill="url(#jointMetal)"/>
+                </g>
+                <g class="leg-right">
+                    <rect x="135" y="300" width="20" height="120" fill="url(#goldLimb)" stroke="#4A2E00" stroke-width="2"/>
+                    <rect x="130" y="420" width="30" height="20" rx="5" fill="url(#goldArmor)" stroke="#4A2E00" stroke-width="2"/>
+                    <circle cx="145" cy="300" r="10" fill="url(#jointMetal)"/>
+                </g>
+
+                <!-- Pelvis -->
+                <rect x="80" y="280" width="80" height="30" rx="10" fill="url(#goldDark)" stroke="#4A2E00" stroke-width="2"/>
+                <circle cx="120" cy="295" r="12" fill="url(#pelvisCoreGrad)"/>
+
+                <!-- Arms -->
+                <g class="arm-left">
+                    <circle cx="58" cy="134" r="10" fill="url(#jointMetal)"/>
+                    <rect x="48" y="144" width="20" height="70" fill="url(#goldLimb)" stroke="#4A2E00" stroke-width="2"/>
+                    <rect x="45" y="214" width="26" height="30" rx="5" fill="url(#goldArmor)" stroke="#4A2E00" stroke-width="2"/>
+                    <circle cx="58" cy="250" r="8" fill="url(#jointMetal)"/>
+                </g>
+                <g class="arm-right">
+                    <circle cx="182" cy="134" r="10" fill="url(#jointMetal)"/>
+                    <rect x="172" y="144" width="20" height="70" fill="url(#goldLimb)" stroke="#4A2E00" stroke-width="2"/>
+                    <rect x="169" y="214" width="26" height="30" rx="5" fill="url(#goldArmor)" stroke="#4A2E00" stroke-width="2"/>
+                    <circle cx="182" cy="250" r="8" fill="url(#jointMetal)"/>
+                </g>
+
+                <!-- Torso -->
+                <rect x="60" y="140" width="120" height="160" rx="15" fill="url(#goldBody)" stroke="#4A2E00" stroke-width="3"/>
+                <polygon points="60,160 120,200 180,160" fill="url(#goldPanel)" opacity="0.6"/>
+                <polygon points="60,240 120,200 180,240" fill="url(#goldPanel)" opacity="0.6"/>
+
+                <!-- Core -->
+                <circle class="core" cx="120" cy="220" r="20" fill="url(#goldArmor)" stroke="#00E5FF" stroke-width="3"/>
+
                 <!-- Head -->
                 <g class="head-group">
                     <rect x="80" y="40" width="80" height="90" rx="20" fill="url(#goldArmor)" stroke="#4A2E00" stroke-width="3"/>
                     <rect x="90" y="70" width="60" height="25" rx="10" fill="url(#visorGrad)"/>
                     <rect class="eye-bar" x="100" y="78" width="15" height="6" rx="3" fill="#FFC72C"/>
                     <rect class="eye-bar" x="125" y="78" width="15" height="6" rx="3" fill="#FFC72C"/>
+                    <rect class="mouth-group" x="110" y="88" width="20" height="4" rx="2" fill="#4A2E00"/>
+                    <rect x="75" y="50" width="10" height="20" rx="3" fill="url(#jointMetal)"/>
+                    <rect x="155" y="50" width="10" height="20" rx="3" fill="url(#jointMetal)"/>
                 </g>
-
-                <!-- Torso -->
-                <rect x="60" y="140" width="120" height="160" rx="15" fill="url(#goldBody)" stroke="#4A2E00" stroke-width="3"/>
-
-                <!-- Core -->
-                <circle class="core" cx="120" cy="250" r="20" fill="url(#goldArmor)" stroke="#00E5FF" stroke-width="3"/>
             </svg>
             
             <!-- G Symbol -->
-            <div class="chest-g-symbol">G</div>
+            <div class="chest-g-symbol" style="top: 40%;">G</div>
 
             <!-- Microphone Button -->
             <div class="chest-mic" id="chestMic" onclick="toggleListening()">🎤</div>
@@ -679,24 +720,36 @@
             </div>
             <p>Continuous non-stop dictation, paste, or upload for AI reading. Even while Jarvis is speaking aloud, the microphone keeps capturing and uploading every incoming word into Source Text without pausing until outside speech finishes.</p>
 
+            <div style="margin-bottom: 15px;">
+                <label style="font-size: 0.85rem; font-weight: bold; color: #78350f; margin-bottom: 5px; display: block;">Select Language Pair:</label>
+                <select id="translationLang" style="width: 100%; padding: 10px; border-radius: 8px; border: 2px solid #d7cfb5; font-size: 0.9rem;">
+                    <option value="en-fr">🇺🇸 English into French 🇫🇷</option>
+                    <option value="en-es">🇺🇸 English into Spanish 🇪🇸</option>
+                    <option value="en-zh">🇺🇸 English into Chinese 🇨🇳</option>
+                    <option value="pt-en">🇵🇹 Portuguese into English 🇺🇸</option>
+                    <option value="pt-fr">🇵🇹 Portuguese into French 🇫🇷</option>
+                    <option value="pt-es">🇵🇹 Portuguese into Spanish 🇪🇸</option>
+                </select>
+            </div>
+
             <div class="transcriber-box-grid">
                 <div>
                     <div class="transcriber-box-label">
-                        <span>🇺🇸 English into French 🇫🇷</span>
+                        <span id="sourceLangLabel">Source Text (English)</span>
                         <button class="dictate-btn" id="dictateBtn" onclick="toggleDictation()">🎤 Start Continuous Dictation</button>
                         <button class="dictate-btn" style="background: #475569;" onclick="document.getElementById('uploadAudio').click()">📄 Upload File (.txt/.md/.csv)</button>
                         <input type="file" id="uploadAudio" style="display: none;" accept=".txt,.md,.csv">
                     </div>
                     <div style="display: flex; justify-content: space-between; font-size: 0.78rem; font-weight: 800; color: #78350f; margin-bottom: 4px;">
-                        <span>Source Text (English)</span>
+                        <span id="sourceLangHeader">Source Text (English)</span>
                         <button class="skip-btn" style="padding: 0; font-size: 0.7rem;" onclick="document.getElementById('sourceText').value = ''">Clear</button>
                     </div>
-                    <textarea id="sourceText" style="height: 120px; margin-bottom: 0;" placeholder="Are you still intelligent? Hey, Cortana. hey cortana"></textarea>
+                    <textarea id="sourceText" style="height: 120px; margin-bottom: 0;" placeholder="Are you still intelligent? Hey, Cortana..."></textarea>
                 </div>
                 <div>
                     <div class="transcriber-box-label">
-                        <span>AI Translation & Live Speech (French)</span>
-                        <span style="font-size: 0.7rem; color: #64748b;">Live Stream (English into French)</span>
+                        <span id="targetLangLabel">AI Translation & Live Speech (French)</span>
+                        <span style="font-size: 0.7rem; color: #64748b;">Live Stream</span>
                     </div>
                     <textarea id="outputText" style="height: 184px; margin-bottom: 0;" readonly placeholder="Es-tu toujours intelligent ? Salut, Cortana."></textarea>
                 </div>
@@ -734,6 +787,25 @@
         const subtitleText = document.getElementById('subtitleText');
         const chatInput = document.getElementById('chatInput');
         const statusText = document.getElementById('statusText');
+        const translationLang = document.getElementById('translationLang');
+
+        // --- TRANSLATION UI LOGIC ---
+        translationLang.addEventListener('change', (e) => {
+            const val = e.target.value;
+            let src = "English", tgt = "French", placeholderSrc = "Are you still intelligent? Hey, Cortana...", placeholderTgt = "Es-tu toujours intelligent ? Salut, Cortana.";
+            
+            if (val === 'en-es') { src = "English"; tgt = "Spanish"; placeholderTgt = "¿Sigues siendo inteligente? Hola, Cortana."; }
+            if (val === 'en-zh') { src = "English"; tgt = "Chinese"; placeholderTgt = "你还聪明吗？嘿，Cortana。"; }
+            if (val === 'pt-en') { src = "Portuguese"; tgt = "English"; placeholderSrc = "Você ainda é inteligente? Ei, Cortana."; placeholderTgt = "Are you still intelligent? Hey, Cortana."; }
+            if (val === 'pt-fr') { src = "Portuguese"; tgt = "French"; placeholderSrc = "Você ainda é inteligente? Ei, Cortana."; placeholderTgt = "Es-tu toujours intelligent ? Salut, Cortana."; }
+            if (val === 'pt-es') { src = "Portuguese"; tgt = "Spanish"; placeholderSrc = "Você ainda é inteligente? Ei, Cortana."; placeholderTgt = "¿Sigues siendo inteligente? Hola, Cortana."; }
+
+            document.getElementById('sourceLangLabel').textContent = `Source Text (${src})`;
+            document.getElementById('sourceLangHeader').textContent = `Source Text (${src})`;
+            document.getElementById('targetLangLabel').textContent = `AI Translation & Live Speech (${tgt})`;
+            document.getElementById('sourceText').placeholder = placeholderSrc;
+            document.getElementById('outputText').placeholder = placeholderTgt;
+        });
 
         // --- SETTINGS MODAL LOGIC ---
         function openSettingsModal() {
@@ -842,12 +914,31 @@
             const text = document.getElementById('outputText').value;
             if (text) speakText(text);
         }
-        function translateAndSpeak() {
+        
+        async function translateAndSpeak() {
             const source = document.getElementById('sourceText').value;
             if (!source) return alert("Please enter text to translate.");
-            // Simple simulation of translation
-            document.getElementById('outputText').value = "Traduction simulée de: " + source;
-            speakText("Translation complete.");
+            
+            const langCode = translationLang.value;
+            let targetLangName = "French";
+            if (langCode === 'en-es') targetLangName = "Spanish";
+            if (langCode === 'en-zh') targetLangName = "Chinese";
+            if (langCode === 'pt-en') targetLangName = "English";
+            if (langCode === 'pt-fr') targetLangName = "French";
+            if (langCode === 'pt-es') targetLangName = "Spanish";
+
+            document.getElementById('outputText').value = "Translating...";
+            
+            if (!apiKey) {
+                document.getElementById('outputText').value = "Error: API Key required for translation. Please set it in API Settings.";
+                return;
+            }
+
+            const prompt = `Translate the following text into ${targetLangName}. Output only the translation, no conversational text: "${source}"`;
+            
+            const translation = await askJarvisBrain(prompt);
+            document.getElementById('outputText').value = translation;
+            speakText(translation);
         }
 
         // --- ORIGINAL UI LOGIC (Preserved) ---
