@@ -473,8 +473,9 @@
         
         .transcriber-box-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 10px; }
         .transcriber-box-label { display: flex; justify-content: space-between; font-size: 0.78rem; font-weight: 800; color: #78350f; margin-bottom: 4px; }
-        .live-toggle-pill { display: inline-flex; align-items: center; gap: 6px; background: #ecfeff; border: 1.5px solid #06b6d4; color: #0e7490; padding: 6px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 800; cursor: pointer; }
+        .live-toggle-pill { display: inline-flex; align-items: center; gap: 6px; background: #ecfeff; border: 1.5px solid #06b6d4; color: #0e7490; padding: 6px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 800; cursor: pointer; transition: 0.3s; }
         .live-toggle-pill.active { background: #0e7490; color: #ffffff; border-color: #0891b2; }
+        .live-toggle-pill.off { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
         .dictate-btn { background: linear-gradient(135deg, #0284c7, #0369a1); color: #fff; border: none; border-radius: 12px; padding: 10px 14px; font-size: 0.84rem; font-weight: 800; cursor: pointer; width: 100%; margin-bottom: 8px;}
         .dictate-btn.recording { background: linear-gradient(135deg, #dc2626, #991b1b); animation: micListen 1.2s infinite; }
 
@@ -714,7 +715,8 @@
             <h2>🎙️ AI Voice & Transcriber</h2>
             
             <div class="train-header-row">
-                <span class="live-toggle-pill active" id="liveToggle">
+                <!-- Clickable Continuous Live Stream toggle -->
+                <span class="live-toggle-pill active" id="liveToggle" onclick="toggleLiveStream()">
                     🟢 Continuous Live Stream: ON
                 </span>
             </div>
@@ -772,18 +774,13 @@
     </div>
 
     <script>
-        // --- NEW: API KEY STATE ---
+        // --- STATE VARIABLES ---
         let apiKey = localStorage.getItem('jarvis_groq_key') || '';
-
-        // --- ORIGINAL STATE VARIABLES (Preserved) ---
         let isListening = false;
-        let isSpeaking = false;
         let recognition = null;
         let langLock = 'auto';
         let answerDepth = 'auto';
-        let trainingData = [];
-        let memoryCount = 0;
-        let transcriberActive = false;
+        let continuousLiveStream = true; // New toggle state for dictation
 
         const robotBody = document.getElementById('robotBody');
         const chestMic = document.getElementById('chestMic');
@@ -792,6 +789,19 @@
         const chatInput = document.getElementById('chatInput');
         const statusText = document.getElementById('statusText');
         const translationLang = document.getElementById('translationLang');
+
+        // --- CONTINUOUS LIVE STREAM TOGGLE ---
+        function toggleLiveStream() {
+            continuousLiveStream = !continuousLiveStream;
+            const pill = document.getElementById('liveToggle');
+            if (continuousLiveStream) {
+                pill.className = 'live-toggle-pill active';
+                pill.textContent = '🟢 Continuous Live Stream: ON';
+            } else {
+                pill.className = 'live-toggle-pill off';
+                pill.textContent = '🔴 Continuous Live Stream: OFF';
+            }
+        }
 
         // --- TRANSLATION UI LOGIC ---
         translationLang.addEventListener('change', (e) => {
@@ -953,7 +963,7 @@
             speakText(translation);
         }
 
-        // --- ORIGINAL UI LOGIC (Preserved) ---
+        // --- ORIGINAL UI LOGIC ---
         function cycleLangLock() {
             const btn = document.getElementById('langLockBtn');
             if (langLock === 'auto') { langLock = 'en'; btn.textContent = '🌐 EN Only'; }
@@ -973,7 +983,7 @@
             document.getElementById('videoModeBtn').classList.toggle('active');
         }
 
-        // --- ORIGINAL CHAT & SPEECH LOGIC (Updated to use API) ---
+        // --- CHAT & SPEECH LOGIC ---
         async function sendChatMessage() {
             const text = chatInput.value.trim();
             if (!text) return;
@@ -984,7 +994,6 @@
             robotBody.classList.add('thinking');
             subtitleText.textContent = "Processing...";
             
-            // Use the new API brain
             const response = await askJarvisBrain(text);
             
             robotBody.classList.remove('thinking');
@@ -1023,7 +1032,7 @@
             }
         }
 
-        // --- CONTINUOUS MICROPHONE LOGIC ---
+        // --- CONTINUOUS MICROPHONE LOGIC (SMART ROUTING) ---
         function toggleListening() {
             if (isListening) {
                 if (recognition) recognition.stop();
@@ -1037,7 +1046,7 @@
             if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
                 const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
                 recognition = new SpeechRecognition();
-                recognition.continuous = true; // Stays on until stopped
+                recognition.continuous = true; 
                 recognition.interimResults = true;
                 recognition.lang = 'en-US';
 
@@ -1045,7 +1054,12 @@
                     isListening = true;
                     chestMic.classList.add('listening');
                     robotBody.classList.add('listening');
-                    statusText.textContent = "J.A.R.V.I.S. · LISTENING...";
+                    
+                    if (continuousLiveStream) {
+                        statusText.textContent = "J.A.R.V.I.S. · TRANSCRIBING (LIVE)...";
+                    } else {
+                        statusText.textContent = "J.A.R.V.I.S. · LISTENING TO YOU...";
+                    }
                 };
 
                 recognition.onresult = (event) => {
@@ -1055,16 +1069,29 @@
                             finalTranscript += event.results[i][0].transcript;
                         }
                     }
+                    
                     if (finalTranscript) {
-                        chatInput.value = finalTranscript;
-                        sendChatMessage();
+                        if (continuousLiveStream) {
+                            // Route to Transcriber Studio
+                            const sourceBox = document.getElementById('sourceText');
+                            sourceBox.value += (sourceBox.value ? ' ' : '') + finalTranscript;
+                            sourceBox.scrollTop = sourceBox.scrollHeight;
+                            
+                            // Automatically translate if the modal is open
+                            if (!document.getElementById('transcriberModal').classList.contains('hidden')) {
+                                translateAndSpeak();
+                            }
+                        } else {
+                            // Route to Jarvis Chat
+                            chatInput.value = finalTranscript;
+                            sendChatMessage();
+                        }
                     }
                 };
 
                 recognition.onend = () => {
-                    // If we didn't manually stop it, restart it (handles browser auto-timeouts)
                     if (isListening) {
-                        recognition.start();
+                        recognition.start(); // Keep listening if user hasn't toggled off
                     }
                 };
 
