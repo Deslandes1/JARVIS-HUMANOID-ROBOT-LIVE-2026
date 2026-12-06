@@ -340,6 +340,18 @@
             letter-spacing: 3px;
             margin-bottom: 6px;
         }
+        .subtitle .lang-tag {
+            display: inline-block;
+            margin-left: 8px;
+            padding: 1px 7px;
+            border-radius: 999px;
+            background: rgba(0, 229, 255, 0.16);
+            border: 1px solid rgba(0, 229, 255, 0.45);
+            color: #67e8f9;
+            font-size: 0.68rem;
+            letter-spacing: 0.8px;
+            vertical-align: middle;
+        }
         .chat-bar {
             position: fixed;
             bottom: 16px;
@@ -480,8 +492,9 @@
         .memory-item:last-child { border-bottom: none; }
         .memory-topic { font-weight: 800; color: #7a5200; font-size: 0.8rem; margin-bottom: 2px; }
         .memory-content { color: #334155; white-space: pre-wrap; word-break: break-word; font-size: 0.82rem; }
-        .memory-actions { display: flex; gap: 6px; flex-shrink: 0; }
+        .memory-actions { display: flex; gap: 6px; flex-shrink: 0; flex-wrap: wrap; }
         .mini-btn { border: none; border-radius: 7px; padding: 4px 8px; font-size: 0.72rem; font-weight: 700; cursor: pointer; }
+        .mini-read { background: #e0f2fe; color: #0369a1; }
         .mini-edit { background: #fef3c7; color: #78350f; }
         .mini-del { background: #fee2e2; color: #991b1b; }
         
@@ -709,7 +722,7 @@
 
     <!-- Subtitle -->
     <div class="subtitle" id="subtitle">
-        <span class="speaker">J.A.R.V.I.S</span>
+        <span class="speaker">J.A.R.V.I.S <span class="lang-tag" id="detectedLangBadge">EN</span></span>
         <span id="subtitleText">System Initializing...</span>
     </div>
 
@@ -740,7 +753,7 @@
                 <span class="train-stats-pill" id="trainStats">0 Entries · 0 Chars</span>
                 <span class="train-feedback" id="trainFeedback"></span>
             </div>
-            <p>Copy &amp; paste large texts, study guides, manuals, or Q: / A: pairs below. Stored in IndexedDB so Jarvis can answer your questions accurately—and you can edit or delete any entry anytime.</p>
+            <p>Copy &amp; paste large texts, study guides, manuals, or Q: / A: pairs below. Stored in IndexedDB so Jarvis can answer your questions accurately—and Jarvis automatically detects English, French, Spanish, Portuguese, or Chinese to read it with the matching native accent.</p>
             
             <input type="text" id="trainTopic" placeholder="Optional Topic / Title (e.g., Physics Chapter 4, Company Policy, History Notes)...">
             <textarea id="trainText" placeholder="Paste your training text here..."></textarea>
@@ -844,16 +857,159 @@
         let lastTranscribedText = "";
         let knowledgeEntries = [];
         let db = null;
+        let availableVoices = [];
 
         const robotBody = document.getElementById('robotBody');
         const chestMic = document.getElementById('chestMic');
         const subtitle = document.getElementById('subtitle');
         const subtitleText = document.getElementById('subtitleText');
+        const detectedLangBadge = document.getElementById('detectedLangBadge');
         const chatInput = document.getElementById('chatInput');
         const statusText = document.getElementById('statusText');
         const translationLang = document.getElementById('translationLang');
         const sourceText = document.getElementById('sourceText');
         const memoryToast = document.getElementById('memoryToast');
+
+        // --- VOICE & AUTOMATIC LANGUAGE DETECTION (EN, FR, ES, PT, ZH) ---
+        const LANG_META = {
+            en: { code: 'en-US', label: 'EN', name: 'English' },
+            fr: { code: 'fr-FR', label: 'FR', name: 'French' },
+            es: { code: 'es-ES', label: 'ES', name: 'Spanish' },
+            pt: { code: 'pt-PT', label: 'PT', name: 'Portuguese' },
+            zh: { code: 'zh-CN', label: 'ZH', name: 'Chinese' }
+        };
+
+        function refreshVoices() {
+            if ('speechSynthesis' in window) {
+                availableVoices = window.speechSynthesis.getVoices() || [];
+            }
+        }
+        if ('speechSynthesis' in window) {
+            refreshVoices();
+            window.speechSynthesis.onvoiceschanged = refreshVoices;
+        }
+
+        function detectTextLanguage(text) {
+            const sample = String(text || '').slice(0, 4000).trim();
+            if (!sample) return 'en';
+
+            // 1. Chinese / CJK characters
+            const cjkMatches = sample.match(/[\u4e00-\u9fff\u3400-\u4dbf]/g) || [];
+            if (cjkMatches.length >= 2 || (cjkMatches.length >= 1 && sample.replace(/\s+/g, '').length <= 12)) {
+                return 'zh';
+            }
+
+            const lower = ` ${sample.toLowerCase()} `;
+
+            // 2. Strong diacritic & character clues
+            const hasFrenchCedillaOrCircumflex = /[çàâêîôûëïüœ]/i.test(sample);
+            const hasSpanishTildeOrInverted = /[ñ¿¡]/i.test(sample);
+            const hasPortugueseTilde = /[ãõ]/i.test(sample);
+
+            const scores = { en: 0, fr: 0, es: 0, pt: 0 };
+
+            if (hasFrenchCedillaOrCircumflex) scores.fr += 6;
+            if (hasSpanishTildeOrInverted) scores.es += 6;
+            if (hasPortugueseTilde) scores.pt += 6;
+            if (/[áéíóú]/i.test(sample)) {
+                scores.es += 2;
+                scores.pt += 2;
+                scores.fr += 1;
+            }
+
+            const wordList = lower.match(/[a-zà-ÿ]+/g) || [];
+            const freq = Object.create(null);
+            for (const w of wordList) {
+                freq[w] = (freq[w] || 0) + 1;
+            }
+
+            const weightWords = (dict, langKey, mult = 1) => {
+                for (const [word, pts] of Object.entries(dict)) {
+                    if (freq[word]) {
+                        scores[langKey] += freq[word] * pts * mult;
+                    }
+                }
+            };
+
+            weightWords({
+                de: 2, la: 2, le: 2, les: 2, des: 2, du: 2, au: 2, aux: 2, un: 1.5, une: 2,
+                et: 1.5, est: 2, sont: 2, pour: 2, dans: 2, sur: 2, avec: 2, par: 1.5,
+                qui: 2, que: 2, quoi: 2, dont: 2, où: 2, république: 3, constitution: 2,
+                droits: 2.5, devoirs: 2.5, citoyens: 2.5, nationalité: 3, finances: 2,
+                publiques: 2.5, souveraineté: 3, étrangers: 2.5, haïti: 3, mars: 1.5, mai: 1.5,
+                préambule: 3, titre: 2, amendée: 3, institutions: 2, indépendantes: 2.5,
+                bonjour: 2.5, merci: 2, comment: 2, pourquoi: 2, je: 2, tu: 2, nous: 2, vous: 2, ils: 2
+            }, 'fr');
+
+            weightWords({
+                the: 2, and: 2, of: 2, to: 1.5, in: 1.5, is: 2, are: 2, was: 1.5, were: 1.5,
+                for: 1.5, with: 1.5, that: 1.5, this: 1.5, from: 1.5, they: 2, have: 1.5,
+                has: 1.5, you: 2, your: 2, what: 2, when: 2, where: 2, which: 2, who: 2,
+                how: 2, why: 2, chapter: 2.5, policy: 2.5, history: 2, notes: 2, rights: 2,
+                duties: 2, republic: 2.5, law: 2, government: 2, hello: 2, please: 2
+            }, 'en');
+
+            weightWords({
+                el: 2, los: 2, las: 2, una: 1.5, por: 1.5, para: 2, con: 1.5, del: 2,
+                al: 1.5, es: 2, son: 2, está: 2.5, están: 2.5, los: 2, derechos: 2.5,
+                deberes: 2.5, república: 2.5, constitución: 2, gracias: 2, hola: 2,
+                cómo: 2, porqué: 2, yo: 1.5, nosotros: 2, ellos: 2, ellas: 2
+            }, 'es');
+
+            weightWords({
+                o: 1.5, os: 2, as: 1.5, uma: 2, para: 2, com: 1.5, do: 2, da: 2, dos: 2,
+                das: 2, no: 1.5, na: 1.5, nos: 2, nas: 2, é: 2.5, são: 2.5, não: 3,
+                obrigado: 2.5, olá: 2.5, direitos: 2.5, deveres: 2, república: 2.5,
+                constituição: 2, eu: 1.5, vocês: 2, eles: 2, elas: 2
+            }, 'pt');
+
+            // Disambiguate shared function words (e.g., "de", "la", "para")
+            if (scores.pt > 0 && scores.es > 0) {
+                if (freq['não'] || freq['você'] || freq['vocês'] || freq['ão'] || hasPortugueseTilde) {
+                    scores.pt += 3;
+                }
+                if (freq['el'] || freq['los'] || freq['las'] || hasSpanishTildeOrInverted) {
+                    scores.es += 3;
+                }
+            }
+
+            let bestLang = 'en';
+            let bestScore = scores.en;
+            for (const key of ['fr', 'es', 'pt']) {
+                if (scores[key] > bestScore) {
+                    bestScore = scores[key];
+                    bestLang = key;
+                }
+            }
+
+            return bestLang;
+        }
+
+        function pickNativeVoice(langCode) {
+            if (!availableVoices.length) refreshVoices();
+            if (!availableVoices.length) return null;
+
+            const prefix = langCode.split('-')[0].toLowerCase();
+            const exact = availableVoices.find(v => v.lang && v.lang.toLowerCase() === langCode.toLowerCase());
+            if (exact) return exact;
+
+            const matchingPrefix = availableVoices.filter(v => v.lang && v.lang.toLowerCase().startsWith(prefix));
+            if (!matchingPrefix.length) return null;
+
+            // Prefer non-English / non-default mismatched voices when speaking FR/ES/PT/ZH
+            const natural = matchingPrefix.find(v => /natural|google|microsoft|samantha|amelie|thomas|jorge|luciana|ting-ting/i.test(v.name));
+            return natural || matchingPrefix[0];
+        }
+
+        function mapLangSelectionToKey(langName) {
+            const l = String(langName || '').toLowerCase();
+            if (l.startsWith('fr')) return 'fr';
+            if (l.startsWith('es')) return 'es';
+            if (l.startsWith('pt')) return 'pt';
+            if (l.startsWith('zh') || l.startsWith('ch')) return 'zh';
+            if (l.startsWith('en')) return 'en';
+            return null;
+        }
 
         // --- INDEXEDDB KNOWLEDGE STORE ---
         function initKnowledgeDB() {
@@ -1016,7 +1172,6 @@
             if (!normalized) return [];
             if (splitMode === 'single') return [normalized];
 
-            // Split Q: / A: blocks if present, otherwise split by blank lines or long paragraphs
             const qaBlocks = normalized
                 .split(/\n\s*(?=Q\s*:|Question\s*:)/i)
                 .map(b => b.trim())
@@ -1035,7 +1190,6 @@
                 return paragraphs;
             }
 
-            // If single huge line/block over 700 chars, split cleanly by sentences into ~600-char chunks
             if (normalized.length > 700) {
                 const sentences = normalized.match(/[^.!?]+[.!?]+(\s|$)|[^.!?]+$/g) || [normalized];
                 const chunks = [];
@@ -1055,7 +1209,7 @@
             return [normalized];
         }
 
-        async function addTrainingContent(rawText, topicInput = '', splitMode = 'auto', sourceLabel = 'Manual Paste') {
+        async function addTrainingContent(rawText, topicInput = '', splitMode = 'auto', sourceLabel = 'Pasted Knowledge') {
             const cleaned = (rawText || '').replace(/\r\n/g, '\n').trim();
             if (!cleaned) {
                 setTrainFeedback('⚠️ Please paste or import text first.', true);
@@ -1063,6 +1217,7 @@
             }
             const topic = (topicInput || '').trim() || sourceLabel;
             const blocks = splitTextIntoBlocks(cleaned, splitMode);
+            const detectedLang = detectTextLanguage(cleaned);
             const now = Date.now();
 
             for (let i = 0; i < blocks.length; i++) {
@@ -1070,6 +1225,7 @@
                     id: `kb_${now}_${i}_${Math.random().toString(36).slice(2, 7)}`,
                     topic: blocks.length > 1 ? `${topic} (${i + 1}/${blocks.length})` : topic,
                     content: blocks[i],
+                    lang: detectTextLanguage(blocks[i]) || detectedLang,
                     source: sourceLabel,
                     createdAt: now + i
                 };
@@ -1077,8 +1233,9 @@
             }
 
             await loadKnowledgeEntries();
-            setTrainFeedback(`✅ Saved ${blocks.length} knowledge ${blocks.length === 1 ? 'entry' : 'entries'} under "${topic}".`);
-            showMemoryToast(`📚 Saved ${blocks.length} ${blocks.length === 1 ? 'entry' : 'entries'} to Jarvis Memory`);
+            const langLabel = LANG_META[detectedLang]?.label.toUpperCase() || 'AUTO';
+            setTrainFeedback(`✅ Saved ${blocks.length} ${blocks.length === 1 ? 'entry' : 'entries'} (${langLabel}) under "${topic}".`);
+            showMemoryToast(`📚 Saved ${blocks.length} ${blocks.length === 1 ? 'entry' : 'entries'} (${langLabel})`);
             return blocks.length;
         }
 
@@ -1127,18 +1284,30 @@
                 return;
             }
 
-            listEl.innerHTML = filtered.map(item => `
+            listEl.innerHTML = filtered.map(item => {
+                const entryLang = item.lang || detectTextLanguage(item.content);
+                const badge = LANG_META[entryLang]?.label || 'EN';
+                return `
                 <div class="memory-item">
                     <div style="flex: 1; min-width: 0;">
-                        <div class="memory-topic">📌 ${escapeHtml(item.topic || 'General Knowledge')}</div>
+                        <div class="memory-topic">📌 ${escapeHtml(item.topic || 'General Knowledge')} [${badge}]</div>
                         <div class="memory-content">${escapeHtml(item.content)}</div>
                     </div>
                     <div class="memory-actions">
+                        <button class="mini-btn mini-read" onclick="readKnowledgeEntry('${item.id}')">🔊 Read</button>
                         <button class="mini-btn mini-edit" onclick="editKnowledgeEntry('${item.id}')">✏️ Edit</button>
                         <button class="mini-btn mini-del" onclick="removeKnowledgeEntry('${item.id}')">🗑️ Delete</button>
                     </div>
                 </div>
-            `).join('');
+            `;
+            }).join('');
+        }
+
+        function readKnowledgeEntry(id) {
+            const item = knowledgeEntries.find(e => e.id === id);
+            if (!item) return;
+            closeTrainingModal();
+            speakText(item.content, null, item.lang || null);
         }
 
         async function editKnowledgeEntry(id) {
@@ -1153,6 +1322,7 @@
                 ...item,
                 topic: newTopic.trim() || 'General Knowledge',
                 content: newContent.trim(),
+                lang: detectTextLanguage(newContent.trim()),
                 updatedAt: Date.now()
             };
             await putKnowledgeEntry(updated);
@@ -1224,6 +1394,7 @@
                                 id: `kb_imp_${now}_${i}_${Math.random().toString(36).slice(2, 6)}`,
                                 topic,
                                 content,
+                                lang: detectTextLanguage(content),
                                 source: `Imported JSON (${file.name})`,
                                 createdAt: now + i
                             });
@@ -1237,7 +1408,6 @@
                     }
                 }
 
-                // Plain text or fallback JSON text
                 const savedCount = await addTrainingContent(textContent, baseName, splitMode, `Imported File (${file.name})`);
                 if (savedCount > 0) {
                     setTrainFeedback(`⬆️ Imported "${file.name}" into ${savedCount} searchable ${savedCount === 1 ? 'entry' : 'entries'}.`);
@@ -1294,8 +1464,7 @@
                     if (contentMatches === 0 && contentLower.includes(kw)) score += 1;
                 }
 
-                // Bonus if query mentions topic words directly
-                if (qLower.includes('chapter') || qLower.includes('policy') || qLower.includes('notes')) {
+                if (qLower.includes('chapter') || qLower.includes('policy') || qLower.includes('notes') || qLower.includes('constitution')) {
                     for (const kw of keywords) {
                         if (topicLower.includes(kw)) score += 4;
                     }
@@ -1389,7 +1558,7 @@
                 apiKey = key;
                 localStorage.setItem('jarvis_groq_key', key);
                 statusText.textContent = "J.A.R.V.I.S. · INTELLIGENT MODE ACTIVE";
-                speakText("API Key saved. My neural network is now fully connected.");
+                speakText("API Key saved. My neural network is now fully connected.", "English", "en");
             } else {
                 apiKey = '';
                 localStorage.removeItem('jarvis_groq_key');
@@ -1431,7 +1600,7 @@
 
                 const langInstruction = langLock === 'en'
                     ? 'Respond in English.'
-                    : (langLock === 'fr' ? 'Réponds en français.' : 'Respond in the same language as the user.');
+                    : (langLock === 'fr' ? 'Réponds en français.' : 'Respond in the same language as the user or the matching source text language.');
 
                 const systemPrompt = `You are J.A.R.V.I.S, a highly intelligent humanoid robot assistant built by Gesner Deslandes. ${lengthInstruction} ${langInstruction}${
                     contextBlock
@@ -1496,7 +1665,8 @@
         }
         function readOutputAloud() {
             const text = document.getElementById('outputText').value;
-            if (text) speakText(text);
+            const targetKey = translationLang.value.split('-')[1] || null;
+            if (text) speakText(text, null, targetKey);
         }
         
         async function translateAndSpeak() {
@@ -1504,22 +1674,14 @@
             if (!textToTranslate) return;
             
             const langCode = translationLang.value;
-            let targetLangName = "French";
-            if (langCode === 'en-es') targetLangName = "Spanish";
-            if (langCode === 'en-zh') targetLangName = "Chinese";
-            if (langCode === 'fr-en') targetLangName = "English";
-            if (langCode === 'fr-es') targetLangName = "Spanish";
-            if (langCode === 'fr-zh') targetLangName = "Chinese";
-            if (langCode === 'fr-pt') targetLangName = "Portuguese";
-            if (langCode === 'pt-en') targetLangName = "English";
-            if (langCode === 'pt-fr') targetLangName = "French";
-            if (langCode === 'pt-es') targetLangName = "Spanish";
+            const targetKey = langCode.split('-')[1] || 'fr';
+            const targetLangName = LANG_META[targetKey]?.name || 'French';
 
             const prompt = `Translate the following text into ${targetLangName}. Output only the translation, no conversational text: "${textToTranslate}"`;
             
             const translation = await askJarvisBrain(prompt);
             document.getElementById('outputText').value = translation;
-            speakText(translation, targetLangName);
+            speakText(translation, targetLangName, targetKey);
         }
 
         // --- ORIGINAL UI LOGIC ---
@@ -1548,7 +1710,7 @@
             if (!text) return;
             
             chatInput.value = '';
-            showSubtitle("You", text);
+            showSubtitle("You", text, detectTextLanguage(text));
             
             robotBody.classList.add('thinking');
             subtitleText.textContent = "Processing...";
@@ -1556,42 +1718,63 @@
             const response = await askJarvisBrain(text);
             
             robotBody.classList.remove('thinking');
-            speakText(response, langLock === 'fr' ? "French" : "English");
+            speakText(response);
         }
 
         function handleChatKeyPress(e) {
             if (e.key === 'Enter') sendChatMessage();
         }
 
-        function showSubtitle(speaker, text) {
+        function showSubtitle(speaker, text, langKey = null) {
+            const resolvedKey = langKey || detectTextLanguage(text);
+            const badgeLabel = LANG_META[resolvedKey]?.label || 'EN';
             subtitle.classList.add('show');
-            subtitle.querySelector('.speaker').textContent = speaker;
+            subtitle.querySelector('.speaker').innerHTML = `${escapeHtml(speaker)} <span class="lang-tag">${badgeLabel}</span>`;
             subtitleText.textContent = text;
         }
 
-        // --- SPEAK FAST WITH NATIVE VOICE ---
-        function speakText(text, langName = "English") {
-            showSubtitle("J.A.R.V.I.S", text);
+        // --- AUTOMATIC MULTI-LANGUAGE SPEECH SYNTHESIS (EN, FR, ES, PT, ZH) ---
+        function speakText(text, langName = null, forcedLangKey = null) {
+            const detectedKey = forcedLangKey || mapLangSelectionToKey(langName) || detectTextLanguage(text);
+            const meta = LANG_META[detectedKey] || LANG_META.en;
+
+            showSubtitle("J.A.R.V.I.S", text, detectedKey);
             robotBody.classList.add('speaking');
             
             if ('speechSynthesis' in window) {
                 window.speechSynthesis.cancel();
-                
-                const utterance = new SpeechSynthesisUtterance(text);
-                utterance.rate = 1.4; 
-                utterance.pitch = 0.9; 
-                
-                if (langName === "French") utterance.lang = 'fr-FR';
-                else if (langName === "Spanish") utterance.lang = 'es-ES';
-                else if (langName === "Chinese") utterance.lang = 'zh-CN';
-                else if (langName === "Portuguese") utterance.lang = 'pt-PT';
-                else utterance.lang = 'en-US';
-                
-                utterance.onend = () => {
-                    robotBody.classList.remove('speaking');
-                    setTimeout(() => subtitle.classList.remove('show'), 3000);
+
+                // Split long texts into chunks so browsers don't cut off or stall long readings
+                const cleanText = String(text || '').trim();
+                const chunks = cleanText.match(/[^.!?。！？\n]+[.!?。！？\n]*|[^.!?。！？\n]+$/g) || [cleanText];
+                const chosenVoice = pickNativeVoice(meta.code);
+
+                let idx = 0;
+                const speakNextChunk = () => {
+                    if (idx >= chunks.length) {
+                        robotBody.classList.remove('speaking');
+                        setTimeout(() => subtitle.classList.remove('show'), 3000);
+                        return;
+                    }
+                    const part = chunks[idx++].trim();
+                    if (!part) {
+                        speakNextChunk();
+                        return;
+                    }
+                    const utterance = new SpeechSynthesisUtterance(part);
+                    utterance.lang = meta.code;
+                    if (chosenVoice) {
+                        utterance.voice = chosenVoice;
+                    }
+                    utterance.rate = detectedKey === 'zh' ? 1.15 : 1.25;
+                    utterance.pitch = 0.95;
+
+                    utterance.onend = speakNextChunk;
+                    utterance.onerror = speakNextChunk;
+                    window.speechSynthesis.speak(utterance);
                 };
-                window.speechSynthesis.speak(utterance);
+
+                speakNextChunk();
             } else {
                 setTimeout(() => {
                     robotBody.classList.remove('speaking');
@@ -1689,6 +1872,7 @@
 
         // --- INITIALIZATION ---
         window.onload = async () => {
+            refreshVoices();
             await initKnowledgeDB();
             if (apiKey) {
                 statusText.textContent = "J.A.R.V.I.S. · INTELLIGENT MODE ACTIVE";
@@ -1696,7 +1880,7 @@
                 statusText.textContent = `J.A.R.V.I.S. · KNOWLEDGE BASE (${knowledgeEntries.length})`;
             }
             setTimeout(() => {
-                speakText("System online. I am J.A.R.V.I.S. How may I assist you today?", "English");
+                speakText("System online. I am J.A.R.V.I.S. How may I assist you today?", "English", "en");
             }, 1000);
         };
     </script>
