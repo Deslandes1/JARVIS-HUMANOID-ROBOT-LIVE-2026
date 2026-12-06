@@ -148,25 +148,6 @@
             color: #ffc72c;
             background: rgba(255, 199, 44, 0.1);
         }
-        .memory-toast {
-            display: none;
-            align-items: center;
-            gap: 6px;
-            padding: 5px 12px;
-            border-radius: 999px;
-            background: rgba(15, 23, 42, 0.88);
-            border: 1px solid rgba(0, 229, 255, 0.55);
-            color: var(--cyan);
-            font-size: 0.7rem;
-            font-weight: 700;
-            max-width: 380px;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-        }
-        .memory-toast.show { display: inline-flex; }
         
         .owner-card {
             pointer-events: auto;
@@ -480,6 +461,23 @@
         
         @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
         
+        /* Train Jarvis & Transcriber Specific Styles */
+        .train-header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .train-stats-pill { background: #fef3c7; border: 1px solid #f59e0b; color: #78350f; font-size: 0.76rem; font-weight: 800; padding: 4px 11px; border-radius: 999px; }
+        .train-toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+        .train-toolbar select { flex: 1; min-width: 190px; margin-bottom: 0; }
+        .train-save-btn { background: linear-gradient(135deg, #22c55e, #15803d); color: #fff; border: none; border-radius: 12px; padding: 10px 18px; font-size: 0.92rem; font-weight: 800; cursor: pointer; }
+        .train-secondary-btn { background: #f1f5f9; color: #1e293b; border: 1px solid #cbd5e1; border-radius: 10px; padding: 6px 11px; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
+        .train-danger-btn { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; border-radius: 10px; padding: 6px 11px; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
+        .memory-list { max-height: 200px; overflow-y: auto; text-align: left; background: #fff; border: 1.5px solid #e2d9b8; border-radius: 12px; padding: 10px 12px; margin-bottom: 14px; font-size: 0.84rem; color: #1e293b; }
+        
+        .transcriber-box-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 10px; }
+        .transcriber-box-label { display: flex; justify-content: space-between; font-size: 0.78rem; font-weight: 800; color: #78350f; margin-bottom: 4px; }
+        .live-toggle-pill { display: inline-flex; align-items: center; gap: 6px; background: #ecfeff; border: 1.5px solid #06b6d4; color: #0e7490; padding: 6px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 800; cursor: pointer; }
+        .live-toggle-pill.active { background: #0e7490; color: #ffffff; border-color: #0891b2; }
+        .dictate-btn { background: linear-gradient(135deg, #0284c7, #0369a1); color: #fff; border: none; border-radius: 12px; padding: 10px 14px; font-size: 0.84rem; font-weight: 800; cursor: pointer; width: 100%; margin-bottom: 8px;}
+        .dictate-btn.recording { background: linear-gradient(135deg, #dc2626, #991b1b); animation: micListen 1.2s infinite; }
+
         @media (max-width: 760px) {
             .status-badge { font-size: 0.65rem; padding: 6px 10px; }
             .hud-btn { font-size: 0.68rem; padding: 5px 10px; }
@@ -496,6 +494,7 @@
             .chat-bar button { padding: 7px 12px; font-size: 0.76rem; }
             .modal-card { padding: 18px 16px; }
             .modal-card h2 { font-size: 1.2rem; }
+            .transcriber-box-grid { grid-template-columns: 1fr; }
         }
     </style>
 </head>
@@ -618,7 +617,9 @@
         <button onclick="sendChatMessage()">Send</button>
     </div>
 
-    <!-- Settings Modal (New Addition) -->
+    <!-- ================= MODALS ================= -->
+
+    <!-- API Settings Modal -->
     <div class="modal-overlay hidden" id="settingsModal">
         <div class="modal-card">
             <h2>⚙️ AI Brain Settings</h2>
@@ -626,6 +627,90 @@
             <input type="password" id="apiKeyInput" placeholder="gsk_...">
             <button class="go-btn" onclick="saveApiKey()">Save API Key</button>
             <button class="skip-btn" onclick="closeSettingsModal()">Cancel</button>
+        </div>
+    </div>
+
+    <!-- Train Jarvis Modal -->
+    <div class="modal-overlay hidden" id="trainingModal">
+        <div class="modal-card wide-modal">
+            <h2>📚 Train J.A.R.V.I.S. · Knowledge Studio</h2>
+            <div class="train-header-row">
+                <span class="train-stats-pill" id="trainStats">0 Entries · 0 Chars</span>
+            </div>
+            <p>Copy & paste large texts, study guides, manuals, or Q: / A: pairs below. Stored in IndexedDB so Jarvis can answer your questions accurately—and you can edit or delete any entry anytime.</p>
+            
+            <input type="text" id="trainTopic" placeholder="Optional Topic / Title (e.g., Physics Chapter 4, Company Policy, History Notes)...">
+            <textarea id="trainText" placeholder="Paste your training text here..."></textarea>
+            <p style="font-size: 0.78rem; margin-top: -5px; margin-bottom: 10px;">Tip: You can paste huge texts! Choose 'Auto-Split Paragraphs & Q&A Pairs' below to turn long text into fast searchable knowledge blocks, or 'Save Entire Pasted Text as One Entry'.</p>
+            
+            <div class="train-toolbar">
+                <select id="trainSplitMode">
+                    <option value="auto">✨ Auto-Split Paragraphs & Q&A Pairs (Best for Large Texts)</option>
+                    <option value="single">Save Entire Pasted Text as One Entry</option>
+                </select>
+                <button class="train-save-btn" onclick="saveTrainingData()">💾 Save Training Data</button>
+            </div>
+
+            <div style="display: flex; gap: 8px; margin-bottom: 15px;">
+                <input type="text" id="trainSearch" placeholder="🔍 Search saved training data..." style="margin-bottom: 0;">
+                <button class="train-secondary-btn" onclick="exportTrainingData()">⬇️ Export JSON</button>
+                <button class="train-secondary-btn" onclick="document.getElementById('importFile').click()">⬆️ Import JSON/TXT</button>
+                <input type="file" id="importFile" style="display: none;" accept=".json,.txt">
+                <button class="train-danger-btn" onclick="deleteAllTrainingData()">🗑️ Delete All</button>
+            </div>
+
+            <div class="memory-list" id="memoryList">
+                <div style="text-align: center; color: #888; font-style: italic;">No training text saved yet. Paste any text above and click "Save Training Data" to train Jarvis!</div>
+            </div>
+
+            <button class="go-btn" onclick="closeTrainingModal()">Done & Return to Jarvis</button>
+        </div>
+    </div>
+
+    <!-- Transcriber Modal -->
+    <div class="modal-overlay hidden" id="transcriberModal">
+        <div class="modal-card wide-modal">
+            <h2>🎙️ AI Voice & Transcriber</h2>
+            
+            <div class="train-header-row">
+                <span class="live-toggle-pill active" id="liveToggle">
+                    🟢 Continuous Live Stream: ON
+                </span>
+            </div>
+            <p>Continuous non-stop dictation, paste, or upload for AI reading. Even while Jarvis is speaking aloud, the microphone keeps capturing and uploading every incoming word into Source Text without pausing until outside speech finishes.</p>
+
+            <div class="transcriber-box-grid">
+                <div>
+                    <div class="transcriber-box-label">
+                        <span>🇺🇸 English into French 🇫🇷</span>
+                        <button class="dictate-btn" id="dictateBtn" onclick="toggleDictation()">🎤 Start Continuous Dictation</button>
+                        <button class="dictate-btn" style="background: #475569;" onclick="document.getElementById('uploadAudio').click()">📄 Upload File (.txt/.md/.csv)</button>
+                        <input type="file" id="uploadAudio" style="display: none;" accept=".txt,.md,.csv">
+                    </div>
+                    <div style="display: flex; justify-content: space-between; font-size: 0.78rem; font-weight: 800; color: #78350f; margin-bottom: 4px;">
+                        <span>Source Text (English)</span>
+                        <button class="skip-btn" style="padding: 0; font-size: 0.7rem;" onclick="document.getElementById('sourceText').value = ''">Clear</button>
+                    </div>
+                    <textarea id="sourceText" style="height: 120px; margin-bottom: 0;" placeholder="Are you still intelligent? Hey, Cortana. hey cortana"></textarea>
+                </div>
+                <div>
+                    <div class="transcriber-box-label">
+                        <span>AI Translation & Live Speech (French)</span>
+                        <span style="font-size: 0.7rem; color: #64748b;">Live Stream (English into French)</span>
+                    </div>
+                    <textarea id="outputText" style="height: 184px; margin-bottom: 0;" readonly placeholder="Es-tu toujours intelligent ? Salut, Cortana."></textarea>
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px;">
+                <button class="go-btn" style="width: auto; flex: 1;" onclick="readOutputAloud()">🔊 Read Output Aloud</button>
+                <button class="train-danger-btn" style="flex: 1;" onclick="window.speechSynthesis.cancel()">⏹ Stop Voice</button>
+                <button class="train-save-btn" style="flex: 2;" onclick="translateAndSpeak()">🌐 Translate & Speak Live</button>
+            </div>
+
+            <div style="margin-top: 15px;">
+                <button class="skip-btn" onclick="closeTranscriberModal()">Done & Keep Live in Background</button>
+            </div>
         </div>
     </div>
 
@@ -650,7 +735,7 @@
         const chatInput = document.getElementById('chatInput');
         const statusText = document.getElementById('statusText');
 
-        // --- NEW: SETTINGS MODAL LOGIC ---
+        // --- SETTINGS MODAL LOGIC ---
         function openSettingsModal() {
             document.getElementById('settingsModal').classList.remove('hidden');
             document.getElementById('apiKeyInput').value = apiKey;
@@ -675,7 +760,7 @@
             closeSettingsModal();
         }
 
-        // --- NEW: GROQ API CONNECTION ---
+        // --- GROQ API CONNECTION ---
         async function askJarvisBrain(prompt) {
             if (!apiKey) {
                 return "I am currently in local mode. Please click the 'API Settings' button in the top left to connect my neural network to the internet.";
@@ -719,6 +804,52 @@
             }
         }
 
+        // --- TRAINING MODAL LOGIC ---
+        function openTrainingModal() {
+            document.getElementById('trainingModal').classList.remove('hidden');
+        }
+        function closeTrainingModal() {
+            document.getElementById('trainingModal').classList.add('hidden');
+        }
+        function saveTrainingData() {
+            alert("Training data saved locally in IndexedDB (Simulation).");
+            closeTrainingModal();
+        }
+        function exportTrainingData() {
+            alert("Exporting JSON (Simulation).");
+        }
+        function deleteAllTrainingData() {
+            alert("All training data deleted (Simulation).");
+        }
+
+        // --- TRANSCRIBER MODAL LOGIC ---
+        function openTranscriberModal() {
+            document.getElementById('transcriberModal').classList.remove('hidden');
+        }
+        function closeTranscriberModal() {
+            document.getElementById('transcriberModal').classList.add('hidden');
+        }
+        function toggleDictation() {
+            const btn = document.getElementById('dictateBtn');
+            btn.classList.toggle('recording');
+            if (btn.classList.contains('recording')) {
+                btn.textContent = '⏹ Stop Dictation';
+            } else {
+                btn.textContent = '🎤 Start Continuous Dictation';
+            }
+        }
+        function readOutputAloud() {
+            const text = document.getElementById('outputText').value;
+            if (text) speakText(text);
+        }
+        function translateAndSpeak() {
+            const source = document.getElementById('sourceText').value;
+            if (!source) return alert("Please enter text to translate.");
+            // Simple simulation of translation
+            document.getElementById('outputText').value = "Traduction simulée de: " + source;
+            speakText("Translation complete.");
+        }
+
         // --- ORIGINAL UI LOGIC (Preserved) ---
         function cycleLangLock() {
             const btn = document.getElementById('langLockBtn');
@@ -737,14 +868,6 @@
         function toggleVideoMode() {
             document.body.classList.toggle('video-mode');
             document.getElementById('videoModeBtn').classList.toggle('active');
-        }
-
-        function openTranscriberModal() {
-            alert("Transcriber Studio: This feature is part of the original design and is preserved. (Functionality simulated for this demo).");
-        }
-
-        function openTrainingModal() {
-            alert("Train Jarvis: This feature is part of the original design and is preserved. (Functionality simulated for this demo).");
         }
 
         // --- ORIGINAL CHAT & SPEECH LOGIC (Updated to use API) ---
