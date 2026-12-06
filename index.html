@@ -781,8 +781,6 @@
         let langLock = 'auto';
         let answerDepth = 'auto';
         let continuousLiveStream = true;
-        let lastTranscribedLength = 0;
-        let translationInProgress = false;
 
         const robotBody = document.getElementById('robotBody');
         const chestMic = document.getElementById('chestMic');
@@ -1012,25 +1010,26 @@
             subtitleText.textContent = text;
         }
 
-        // --- UPDATED: SPEAK WITH NATIVE VOICE ---
+        // --- UPDATED: SPEAK FAST WITH NATIVE VOICE ---
         function speakText(text, langName = "English") {
             showSubtitle("J.A.R.V.I.S", text);
             robotBody.classList.add('speaking');
             
             if ('speechSynthesis' in window) {
+                // 1. Cancel any currently speaking audio so it doesn't lag behind
                 window.speechSynthesis.cancel();
-                const utterance = new SpeechSynthesisUtterance(text);
-                utterance.rate = 1.0;
                 
-                // Set the pitch lower for Jarvis, but keep native accent
+                const utterance = new SpeechSynthesisUtterance(text);
+                // 2. Speak much faster (1.4) to keep up with real-time translation
+                utterance.rate = 1.4; 
                 utterance.pitch = 0.9; 
                 
-                // Set language code based on the target language
+                // 3. Set native language code
                 if (langName === "French") utterance.lang = 'fr-FR';
                 else if (langName === "Spanish") utterance.lang = 'es-ES';
                 else if (langName === "Chinese") utterance.lang = 'zh-CN';
                 else if (langName === "Portuguese") utterance.lang = 'pt-PT';
-                else utterance.lang = 'en-US'; // Default to English
+                else utterance.lang = 'en-US';
                 
                 utterance.onend = () => {
                     robotBody.classList.remove('speaking');
@@ -1041,11 +1040,11 @@
                 setTimeout(() => {
                     robotBody.classList.remove('speaking');
                     subtitle.classList.remove('show');
-                }, 5000);
+                }, 3000);
             }
         }
 
-        // --- SMART CONTINUOUS MICROPHONE WITH 1-STEP-BEHIND TRANSLATION ---
+        // --- SMART CONTINUOUS MICROPHONE WITH INSTANT INTERIM TRANSLATION ---
         function toggleListening() {
             if (isListening) {
                 if (recognition) recognition.stop();
@@ -1060,7 +1059,7 @@
                 const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
                 recognition = new SpeechRecognition();
                 recognition.continuous = true; 
-                recognition.interimResults = false; // Only process final chunks
+                recognition.interimResults = true; // Crucial for real-time fast translation
                 recognition.lang = 'en-US';
 
                 recognition.onstart = () => {
@@ -1069,7 +1068,7 @@
                     robotBody.classList.add('listening');
                     
                     if (continuousLiveStream) {
-                        statusText.textContent = "J.A.R.V.I.S. · TRANSCRIBING & TRANSLATING...";
+                        statusText.textContent = "J.A.R.V.I.S. · FAST TRANSLATING...";
                     } else {
                         statusText.textContent = "J.A.R.V.I.S. · LISTENING TO YOU...";
                     }
@@ -1077,47 +1076,54 @@
 
                 recognition.onresult = async (event) => {
                     let finalTranscript = '';
+                    let interimTranscript = '';
+
                     for (let i = event.resultIndex; i < event.results.length; ++i) {
                         if (event.results[i].isFinal) {
                             finalTranscript += event.results[i][0].transcript;
+                        } else {
+                            interimTranscript += event.results[i][0].transcript;
                         }
                     }
                     
-                    if (finalTranscript) {
-                        if (continuousLiveStream) {
-                            // 1. Append to Source
-                            const sourceBox = document.getElementById('sourceText');
+                    if (continuousLiveStream) {
+                        // Route to Transcriber Studio
+                        const sourceBox = document.getElementById('sourceText');
+                        const outputBox = document.getElementById('outputText');
+                        
+                        if (interimTranscript) {
+                            sourceBox.value = sourceBox.value.replace(/\s*\[\[.*?\]\]$/, '') + ` [[${interimTranscript}]]`;
+                        }
+                        
+                        if (finalTranscript) {
+                            // Replace the interim text with the final text
+                            sourceBox.value = sourceBox.value.replace(/\s*\[\[.*?\]\]$/, '');
                             sourceBox.value += (sourceBox.value ? ' ' : '') + finalTranscript;
                             sourceBox.scrollTop = sourceBox.scrollHeight;
                             
-                            // 2. Translate & Speak Live
-                            if (!translationInProgress) {
-                                translationInProgress = true;
-                                const langCode = translationLang.value;
-                                let targetLangName = "French";
-                                if (langCode === 'en-es') targetLangName = "Spanish";
-                                if (langCode === 'en-zh') targetLangName = "Chinese";
-                                if (langCode === 'fr-en') targetLangName = "English";
-                                if (langCode === 'fr-es') targetLangName = "Spanish";
-                                if (langCode === 'fr-zh') targetLangName = "Chinese";
-                                if (langCode === 'fr-pt') targetLangName = "Portuguese";
-                                if (langCode === 'pt-en') targetLangName = "English";
-                                if (langCode === 'pt-fr') targetLangName = "French";
-                                if (langCode === 'pt-es') targetLangName = "Spanish";
+                            const langCode = translationLang.value;
+                            let targetLangName = "French";
+                            if (langCode === 'en-es') targetLangName = "Spanish";
+                            if (langCode === 'en-zh') targetLangName = "Chinese";
+                            if (langCode === 'fr-en') targetLangName = "English";
+                            if (langCode === 'fr-es') targetLangName = "Spanish";
+                            if (langCode === 'fr-zh') targetLangName = "Chinese";
+                            if (langCode === 'fr-pt') targetLangName = "Portuguese";
+                            if (langCode === 'pt-en') targetLangName = "English";
+                            if (langCode === 'pt-fr') targetLangName = "French";
+                            if (langCode === 'pt-es') targetLangName = "Spanish";
 
-                                const outputBox = document.getElementById('outputText');
-                                const prompt = `Translate the following text into ${targetLangName}. Output only the translation, no conversational text: "${finalTranscript}"`;
-                                
-                                askJarvisBrain(prompt).then(translation => {
-                                    outputBox.value += (outputBox.value ? ' ' : '') + translation;
-                                    outputBox.scrollTop = outputBox.scrollHeight;
-                                    // Pass the language name so it speaks with the correct native voice
-                                    speakText(translation, targetLangName);
-                                    translationInProgress = false;
-                                });
-                            }
-                        } else {
-                            // Route to Jarvis Chat
+                            const prompt = `Translate the following text into ${targetLangName}. Output only the translation, no conversational text: "${finalTranscript}"`;
+                            
+                            askJarvisBrain(prompt).then(translation => {
+                                outputBox.value += (outputBox.value ? ' ' : '') + translation;
+                                outputBox.scrollTop = outputBox.scrollHeight;
+                                speakText(translation, targetLangName);
+                            });
+                        }
+                    } else {
+                        // Route to Jarvis Chat (Only process final sentences)
+                        if (finalTranscript) {
                             chatInput.value = finalTranscript;
                             sendChatMessage();
                         }
@@ -1126,7 +1132,7 @@
 
                 recognition.onend = () => {
                     if (isListening) {
-                        recognition.start(); // Keep listening if user hasn't toggled off
+                        recognition.start(); 
                     }
                 };
 
