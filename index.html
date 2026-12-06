@@ -962,7 +962,7 @@
             
             const translation = await askJarvisBrain(prompt);
             document.getElementById('outputText').value = translation;
-            speakText(translation);
+            speakText(translation, targetLangName);
         }
 
         // --- ORIGINAL UI LOGIC ---
@@ -999,7 +999,7 @@
             const response = await askJarvisBrain(text);
             
             robotBody.classList.remove('thinking');
-            speakText(response);
+            speakText(response, "English"); // Default Jarvis reply language
         }
 
         function handleChatKeyPress(e) {
@@ -1012,7 +1012,8 @@
             subtitleText.textContent = text;
         }
 
-        function speakText(text) {
+        // --- UPDATED: SPEAK WITH NATIVE VOICE ---
+        function speakText(text, langName = "English") {
             showSubtitle("J.A.R.V.I.S", text);
             robotBody.classList.add('speaking');
             
@@ -1020,7 +1021,17 @@
                 window.speechSynthesis.cancel();
                 const utterance = new SpeechSynthesisUtterance(text);
                 utterance.rate = 1.0;
-                utterance.pitch = 0.8;
+                
+                // Set the pitch lower for Jarvis, but keep native accent
+                utterance.pitch = 0.9; 
+                
+                // Set language code based on the target language
+                if (langName === "French") utterance.lang = 'fr-FR';
+                else if (langName === "Spanish") utterance.lang = 'es-ES';
+                else if (langName === "Chinese") utterance.lang = 'zh-CN';
+                else if (langName === "Portuguese") utterance.lang = 'pt-PT';
+                else utterance.lang = 'en-US'; // Default to English
+                
                 utterance.onend = () => {
                     robotBody.classList.remove('speaking');
                     setTimeout(() => subtitle.classList.remove('show'), 3000);
@@ -1100,7 +1111,8 @@
                                 askJarvisBrain(prompt).then(translation => {
                                     outputBox.value += (outputBox.value ? ' ' : '') + translation;
                                     outputBox.scrollTop = outputBox.scrollHeight;
-                                    speakText(translation);
+                                    // Pass the language name so it speaks with the correct native voice
+                                    speakText(translation, targetLangName);
                                     translationInProgress = false;
                                 });
                             }
@@ -1140,7 +1152,7 @@
                 statusText.textContent = "J.A.R.V.I.S. · INTELLIGENT MODE ACTIVE";
             }
             setTimeout(() => {
-                speakText("System online. I am J.A.R.V.I.S. How may I assist you today?");
+                speakText("System online. I am J.A.R.V.I.S. How may I assist you today?", "English");
             }, 1000);
         };
     </script>
