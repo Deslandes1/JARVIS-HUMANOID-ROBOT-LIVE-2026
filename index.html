@@ -781,7 +781,7 @@
         let langLock = 'auto';
         let answerDepth = 'auto';
         let continuousLiveStream = true;
-        let lastTranscribedText = ""; // Tracks the last translated segment
+        let lastTranscribedText = ""; 
 
         const robotBody = document.getElementById('robotBody');
         const chestMic = document.getElementById('chestMic');
@@ -790,6 +790,18 @@
         const chatInput = document.getElementById('chatInput');
         const statusText = document.getElementById('statusText');
         const translationLang = document.getElementById('translationLang');
+        const sourceText = document.getElementById('sourceText');
+
+        // --- AUTO-TRANSLATE ON EVERY INPUT ---
+        // This handles both mic dictation and typing/pasting
+        sourceText.addEventListener('input', () => {
+            if (!continuousLiveStream) return;
+            const text = sourceText.value.trim();
+            if (text && text !== lastTranscribedText) {
+                lastTranscribedText = text;
+                translateAndSpeak();
+            }
+        });
 
         // --- CONTINUOUS LIVE STREAM TOGGLE ---
         function toggleLiveStream() {
@@ -822,7 +834,7 @@
             document.getElementById('sourceLangLabel').textContent = `Source Text (${src})`;
             document.getElementById('sourceLangHeader').textContent = `Source Text (${src})`;
             document.getElementById('targetLangLabel').textContent = `AI Translation & Live Speech (${tgt})`;
-            document.getElementById('sourceText').placeholder = placeholderSrc;
+            sourceText.placeholder = placeholderSrc;
             document.getElementById('outputText').placeholder = placeholderTgt;
         });
 
@@ -935,8 +947,8 @@
         }
         
         async function translateAndSpeak() {
-            const source = document.getElementById('sourceText').value;
-            if (!source) return;
+            const textToTranslate = sourceText.value.trim();
+            if (!textToTranslate) return;
             
             const langCode = translationLang.value;
             let targetLangName = "French";
@@ -950,14 +962,7 @@
             if (langCode === 'pt-fr') targetLangName = "French";
             if (langCode === 'pt-es') targetLangName = "Spanish";
 
-            document.getElementById('outputText').value = "Translating...";
-            
-            if (!apiKey) {
-                document.getElementById('outputText').value = "Error: API Key required for translation. Please set it in API Settings.";
-                return;
-            }
-
-            const prompt = `Translate the following text into ${targetLangName}. Output only the translation, no conversational text: "${source}"`;
+            const prompt = `Translate the following text into ${targetLangName}. Output only the translation, no conversational text: "${textToTranslate}"`;
             
             const translation = await askJarvisBrain(prompt);
             document.getElementById('outputText').value = translation;
@@ -1085,46 +1090,23 @@
                     }
                     
                     if (continuousLiveStream) {
-                        const sourceBox = document.getElementById('sourceText');
-                        const outputBox = document.getElementById('outputText');
-                        
                         // 1. Immediately write the interim text to the Source box
                         if (interimTranscript) {
-                            // Strip out old interim block and append the new one
-                            let baseText = sourceBox.value.replace(/\s*\[\[.*?\]\]$/, '');
-                            sourceBox.value = baseText + (baseText ? ' ' : '') + `[[${interimTranscript}]]`;
-                            sourceBox.scrollTop = sourceBox.scrollHeight;
+                            let baseText = sourceText.value.replace(/\s*\[\[.*?\]\]$/, '');
+                            sourceText.value = baseText + (baseText ? ' ' : '') + `[[${interimTranscript}]]`;
+                            sourceText.scrollTop = sourceText.scrollHeight;
                         }
                         
                         // 2. Translate immediately when a chunk finalizes
                         if (finalTranscript) {
                             // Remove the interim tags and append the final text
-                            let baseText = sourceBox.value.replace(/\s*\[\[.*?\]\]$/, '');
-                            sourceBox.value = baseText + (baseText ? ' ' : '') + finalTranscript;
-                            sourceBox.scrollTop = sourceBox.scrollHeight;
+                            let baseText = sourceText.value.replace(/\s*\[\[.*?\]\]$/, '');
+                            sourceText.value = baseText + (baseText ? ' ' : '') + finalTranscript;
+                            sourceText.scrollTop = sourceText.scrollHeight;
 
-                            // Set up target language
-                            const langCode = translationLang.value;
-                            let targetLangName = "French";
-                            if (langCode === 'en-es') targetLangName = "Spanish";
-                            if (langCode === 'en-zh') targetLangName = "Chinese";
-                            if (langCode === 'fr-en') targetLangName = "English";
-                            if (langCode === 'fr-es') targetLangName = "Spanish";
-                            if (langCode === 'fr-zh') targetLangName = "Chinese";
-                            if (langCode === 'fr-pt') targetLangName = "Portuguese";
-                            if (langCode === 'pt-en') targetLangName = "English";
-                            if (langCode === 'pt-fr') targetLangName = "French";
-                            if (langCode === 'pt-es') targetLangName = "Spanish";
-
-                            // Call API immediately for this chunk
-                            const prompt = `Translate the following text into ${targetLangName}. Output only the translation, no conversational text: "${finalTranscript}"`;
-                            
-                            askJarvisBrain(prompt).then(translation => {
-                                outputBox.value += (outputBox.value ? ' ' : '') + translation;
-                                outputBox.scrollTop = outputBox.scrollHeight;
-                                // Speak the translated chunk
-                                speakText(translation, targetLangName);
-                            });
+                            // Trigger the translation for the new chunk
+                            lastTranscribedText = sourceText.value.trim();
+                            translateAndSpeak();
                         }
                     } else {
                         // Route to Jarvis Chat (Only process final sentences)
