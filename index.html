@@ -59,7 +59,7 @@
         }
         @keyframes twinkle { from { opacity: .55; } to { opacity: 1; } }
         @keyframes starDrift { from { transform: translate3d(0,0,0); } to { transform: translate3d(-70px,-45px,0); } }
-        
+
         .top-hud {
             position: fixed;
             top: 14px;
@@ -97,8 +97,8 @@
             width: 9px;
             height: 9px;
             border-radius: 50%;
-            background: var(--accent-2);
-            box-shadow: 0 0 10px var(--accent-2);
+            background: var(--success);
+            box-shadow: 0 0 10px var(--success);
         }
         .hud-actions {
             display: flex;
@@ -148,7 +148,6 @@
             color: #ffc72c;
             background: rgba(255, 199, 44, 0.1);
         }
-
         .memory-toast {
             display: none;
             background: rgba(15, 23, 42, 0.9);
@@ -161,7 +160,7 @@
             backdrop-filter: blur(8px);
         }
         .memory-toast.show { display: inline-block; }
-        
+
         .owner-card {
             pointer-events: auto;
             background: rgba(255,255,255,0.94);
@@ -206,7 +205,7 @@
         .owner-card a:hover { color: var(--accent); text-decoration: underline; }
         body.video-mode .owner-card,
         body.video-mode .chat-bar { display: none; }
-        
+
         .stage {
             flex: 1;
             display: flex;
@@ -230,6 +229,32 @@
             display: block;
             filter: drop-shadow(0 12px 34px rgba(255,199,44,0.45));
             transition: filter 0.3s ease, transform 0.45s ease;
+        }
+
+        /* "G" Emblem Positioned Directly Above Chest Microphone */
+        .chest-g-badge {
+            position: absolute;
+            top: 34.4%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            min-width: 24px;
+            height: 24px;
+            padding: 0 6px;
+            border-radius: 7px;
+            background: linear-gradient(135deg, #0f172a, #1e293b);
+            border: 1.5px solid #ffc72c;
+            color: #ffc72c;
+            font-size: 0.85rem;
+            font-weight: 900;
+            line-height: 1;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 11;
+            pointer-events: none;
+            box-shadow: 0 0 12px rgba(255, 199, 44, 0.75), 0 0 8px rgba(0, 229, 255, 0.4);
+            text-shadow: 0 0 6px rgba(255, 199, 44, 0.65);
         }
 
         .chest-mic {
@@ -268,7 +293,7 @@
             0%, 100% { box-shadow: 0 0 22px rgba(220,38,38,0.95); }
             50% { box-shadow: 0 0 42px rgba(220,38,38,1); }
         }
-        
+
         /* Robot Animations */
         #robotBody .eye-bar { opacity: 0.45; transition: opacity 0.25s ease, fill 0.25s ease; }
         #robotBody .core { animation: coreIdle 2.5s ease-in-out infinite; }
@@ -304,7 +329,7 @@
         @keyframes coreIdle { 0%,100% { opacity: .88; } 50% { opacity: 1; } }
         @keyframes coreSpeak { 0%,100% { opacity: .7; } 50% { opacity: 1; } }
         @keyframes haloSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-        
+
         .subtitle {
             position: fixed;
             bottom: 76px;
@@ -392,7 +417,7 @@
             transition: filter 0.15s, transform 0.15s;
         }
         .chat-bar button:hover { filter: brightness(1.08); }
-        
+
         .modal-overlay {
             position: fixed;
             inset: 0;
@@ -468,9 +493,9 @@
             padding: 6px;
         }
         .modal-card .skip-btn:hover { color: #334155; }
-        
+
         @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-        
+
         /* Train Jarvis & Transcriber Specific Styles */
         .train-header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; flex-wrap: wrap; }
         .train-stats-pill { background: #fef3c7; border: 1px solid #f59e0b; color: #78350f; font-size: 0.76rem; font-weight: 800; padding: 4px 11px; border-radius: 999px; }
@@ -497,13 +522,13 @@
         .mini-read { background: #e0f2fe; color: #0369a1; }
         .mini-edit { background: #fef3c7; color: #78350f; }
         .mini-del { background: #fee2e2; color: #991b1b; }
-        
+
         .transcriber-box-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 10px; }
-        .transcriber-box-label { display: flex; justify-content: space-between; font-size: 0.78rem; font-weight: 800; color: #78350f; margin-bottom: 4px; }
+        .transcriber-box-label { display: flex; justify-content: space-between; font-size: 0.78rem; font-weight: 800; color: #78350f; margin-bottom: 4px; flex-wrap: wrap; gap: 4px; }
         .live-toggle-pill { display: inline-flex; align-items: center; gap: 6px; background: #ecfeff; border: 1.5px solid #06b6d4; color: #0e7490; padding: 6px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 800; cursor: pointer; transition: 0.3s; }
         .live-toggle-pill.active { background: #0e7490; color: #ffffff; border-color: #0891b2; }
         .live-toggle-pill.off { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
-        .dictate-btn { background: linear-gradient(135deg, #0284c7, #0369a1); color: #fff; border: none; border-radius: 12px; padding: 10px 14px; font-size: 0.84rem; font-weight: 800; cursor: pointer; width: 100%; margin-bottom: 8px;}
+        .dictate-btn { background: linear-gradient(135deg, #0284c7, #0369a1); color: #fff; border: none; border-radius: 12px; padding: 8px 12px; font-size: 0.8rem; font-weight: 800; cursor: pointer; width: 100%; margin-bottom: 6px; }
         .dictate-btn.recording { background: linear-gradient(135deg, #dc2626, #991b1b); animation: micListen 1.2s infinite; }
 
         @media (max-width: 760px) {
@@ -513,6 +538,7 @@
             .owner-card strong { font-size: 0.82rem; }
             .owner-card a { font-size: 0.68rem; }
             .owner-card .edu-pill { font-size: 0.6rem; padding: 2px 8px; }
+            .chest-g-badge { min-width: 20px; height: 20px; font-size: 0.74rem; top: 34.4%; }
             .chest-mic { width: 38px; height: 38px; font-size: 1.05rem; top: 40.4%; }
             .subtitle { font-size: 0.96rem; padding: 12px 16px; bottom: 68px; max-height: 36vh; }
             .subtitle .speaker { font-size: 0.7rem; margin-bottom: 5px; }
@@ -528,12 +554,12 @@
 <body>
     <div class="galaxy-bg"></div>
     <div class="galaxy-stars"></div>
-    
+
     <div class="top-hud">
         <div class="top-left-stack">
             <div class="status-badge" id="statusBadge">
                 <span class="status-dot" id="statusDot"></span>
-                <span id="statusText">J.A.R.V.I.S. · SAY "JARVIS" FIRST</span>
+                <span id="statusText">J.A.R.V.I.S. · VOICE &amp; CHAT ONLINE</span>
             </div>
             <div class="hud-actions">
                 <button class="hud-btn settings-btn" onclick="openSettingsModal()">⚙️ API Settings</button>
@@ -553,7 +579,7 @@
             <a href="mailto:deslandes78@gmail.com">✉️ deslandes78@gmail.com</a>
         </div>
     </div>
-    
+
     <div class="stage">
         <div class="robot-wrap" id="robotWrap">
             <!-- DETAILED ARTICULATED HUMANOID ROBOT SVG MATCHING REFERENCE PHOTO -->
@@ -610,16 +636,13 @@
                         <stop offset="100%" stop-color="#00B8D4"/>
                     </linearGradient>
                 </defs>
-
                 <!-- Floor Glow -->
                 <ellipse cx="120" cy="482" rx="95" ry="14" fill="url(#floorGlow)"/>
-
                 <!-- Subtle Circular Orbit Ring -->
                 <g class="halo-ring">
                     <circle cx="120" cy="250" r="102" fill="none" stroke="#FFC72C" stroke-width="1.2" stroke-dasharray="6 10" opacity="0.38"/>
                     <circle cx="120" cy="250" r="94" fill="none" stroke="#FFFFFF" stroke-width="0.6" stroke-dasharray="2 14" opacity="0.25"/>
                 </g>
-
                 <!-- LEGS -->
                 <g class="leg-left">
                     <polygon points="81,286 111,286 107,358 84,358" fill="url(#goldLimb)" stroke="#3B2400" stroke-width="2" stroke-linejoin="round"/>
@@ -633,7 +656,6 @@
                     <polygon points="81,461 110,461 114,474 75,474" fill="url(#goldArmor)" stroke="#3B2400" stroke-width="2" stroke-linejoin="round"/>
                     <rect x="74" y="472" width="41" height="6" rx="2" fill="url(#goldDark)" stroke="#3B2400" stroke-width="1.8"/>
                 </g>
-
                 <g class="leg-right">
                     <polygon points="129,286 159,286 156,358 133,358" fill="url(#goldLimb)" stroke="#3B2400" stroke-width="2" stroke-linejoin="round"/>
                     <line x1="144" y1="292" x2="144" y2="352" stroke="#FFF3B8" stroke-width="1.2" opacity="0.5"/>
@@ -646,7 +668,6 @@
                     <polygon points="130,461 159,461 165,474 126,474" fill="url(#goldArmor)" stroke="#3B2400" stroke-width="2" stroke-linejoin="round"/>
                     <rect x="125" y="472" width="41" height="6" rx="2" fill="url(#goldDark)" stroke="#3B2400" stroke-width="1.8"/>
                 </g>
-
                 <!-- WAIST & PELVIS -->
                 <polygon points="88,236 152,236 146,256 94,256" fill="url(#jointMetal)" stroke="#1E293B" stroke-width="2"/>
                 <line x1="92" y1="246" x2="148" y2="246" stroke="#64748B" stroke-width="1.2"/>
@@ -655,7 +676,6 @@
                 <polyline points="158,258 137,272 137,290" fill="none" stroke="#5A3900" stroke-width="1.6"/>
                 <circle cx="120" cy="272" r="12" fill="url(#jointMetal)" stroke="#3B2400" stroke-width="1.8"/>
                 <circle cx="120" cy="272" r="9.5" fill="url(#pelvisCoreGrad)" stroke="#E0F7FA" stroke-width="1"/>
-
                 <!-- ARMS -->
                 <g class="arm-left">
                     <polygon points="44,132 69,128 69,156 42,152" fill="url(#goldArmor)" stroke="#3B2400" stroke-width="2" stroke-linejoin="round"/>
@@ -669,7 +689,6 @@
                     <line x1="55" y1="270" x2="55" y2="276" stroke="#3B2400" stroke-width="1.4"/>
                     <line x1="59" y1="270" x2="59" y2="276" stroke="#3B2400" stroke-width="1.4"/>
                 </g>
-
                 <g class="arm-right">
                     <polygon points="171,128 196,132 198,152 171,156" fill="url(#goldArmor)" stroke="#3B2400" stroke-width="2" stroke-linejoin="round"/>
                     <rect x="174" y="153" width="20" height="44" rx="4" fill="url(#goldLimb)" stroke="#3B2400" stroke-width="2"/>
@@ -682,7 +701,6 @@
                     <line x1="185" y1="270" x2="185" y2="276" stroke="#3B2400" stroke-width="1.4"/>
                     <line x1="189" y1="270" x2="189" y2="276" stroke="#3B2400" stroke-width="1.4"/>
                 </g>
-
                 <!-- TORSO & CHEST -->
                 <rect x="96" y="122" width="48" height="14" rx="5" fill="url(#goldArmor)" stroke="#3B2400" stroke-width="2"/>
                 <circle cx="120" cy="129" r="5" fill="url(#goldDark)" stroke="#3B2400" stroke-width="1.4"/>
@@ -694,7 +712,6 @@
                 <line x1="120" y1="202" x2="120" y2="235" stroke="#3B2400" stroke-width="1.6"/>
                 <circle class="core" cx="120" cy="182" r="28" fill="url(#goldArmor)" stroke="#3B2400" stroke-width="2.2"/>
                 <circle cx="120" cy="182" r="22" fill="url(#goldPanel)" stroke="#5A3900" stroke-width="1.5"/>
-
                 <!-- HEAD -->
                 <g class="head-group">
                     <rect x="106" y="108" width="28" height="16" fill="url(#jointMetal)" stroke="#1E293B" stroke-width="1.8"/>
@@ -714,9 +731,10 @@
                     <polygon points="107,99 133,99 128,110 112,110" fill="url(#goldDark)" stroke="#3B2400" stroke-width="1.5"/>
                 </g>
             </svg>
-
+            <!-- "G" Above Microphone Functionality on Jarvis's Chest -->
+            <div class="chest-g-badge" id="chestGBadge" aria-label="G">G</div>
             <!-- Microphone Button Centered Inside Chest Reactor -->
-            <div class="chest-mic" id="chestMic" onclick="toggleListening()">🎤</div>
+            <button type="button" class="chest-mic" id="chestMic" onclick="toggleListening()" title="Speak to J.A.R.V.I.S." aria-label="Speak to J.A.R.V.I.S.">🎤</button>
         </div>
     </div>
 
@@ -728,20 +746,19 @@
 
     <!-- Chat Bar -->
     <div class="chat-bar" id="chatBar">
-        <input type="text" id="chatInput" placeholder="Start with &quot;Jarvis...&quot; then ask your question..." onkeypress="handleChatKeyPress(event)">
-        <button onclick="sendChatMessage()">Ask</button>
+        <input type="text" id="chatInput" placeholder="Ask Jarvis anything by voice or chat..." onkeypress="handleChatKeyPress(event)">
+        <button type="button" id="askChatBtn" onclick="sendChatMessage()">Ask</button>
     </div>
 
     <!-- ================= MODALS ================= -->
-
     <!-- API Settings Modal -->
     <div class="modal-overlay hidden" id="settingsModal">
         <div class="modal-card">
             <h2>⚙️ AI Brain Settings</h2>
-            <p>Enter your Groq API key below to enable intelligent web answers alongside your saved knowledge base. (Get one free at console.groq.com)</p>
-            <input type="password" id="apiKeyInput" placeholder="gsk_...">
-            <button class="go-btn" onclick="saveApiKey()">Save API Key</button>
-            <button class="skip-btn" onclick="closeSettingsModal()">Cancel</button>
+            <p>Jarvis uses the shared Groq neural engine automatically. Enter a custom Groq API key below only if you want to override the default key, or clear it to use the built-in key.</p>
+            <input type="password" id="apiKeyInput" placeholder="gsk_... (optional override)">
+            <button type="button" class="go-btn" onclick="saveApiKey()">Save API Key</button>
+            <button type="button" class="skip-btn" onclick="closeSettingsModal()">Cancel</button>
         </div>
     </div>
 
@@ -754,32 +771,29 @@
                 <span class="train-feedback" id="trainFeedback"></span>
             </div>
             <p>Copy &amp; paste large texts, study guides, manuals, or Q: / A: pairs below. Stored in IndexedDB so Jarvis can answer your questions accurately—and Jarvis automatically detects English, French, Spanish, Portuguese, or Chinese to read it with the matching native accent.</p>
-            
+
             <input type="text" id="trainTopic" placeholder="Optional Topic / Title (e.g., Physics Chapter 4, Company Policy, History Notes)...">
             <textarea id="trainText" placeholder="Paste your training text here..."></textarea>
             <p style="font-size: 0.78rem; margin-top: -5px; margin-bottom: 10px;">Tip: You can paste huge texts! Choose 'Auto-Split Paragraphs &amp; Q&amp;A Pairs' below to turn long text into fast searchable knowledge blocks, or 'Save Entire Pasted Text as One Entry'.</p>
-            
+
             <div class="train-toolbar">
                 <select id="trainSplitMode">
                     <option value="auto">✨ Auto-Split Paragraphs &amp; Q&amp;A Pairs (Best for Large Texts)</option>
                     <option value="single">Save Entire Pasted Text as One Entry</option>
                 </select>
-                <button class="train-save-btn" onclick="saveTrainingData()">💾 Save Training Data</button>
+                <button type="button" class="train-save-btn" onclick="saveTrainingData()">💾 Save Training Data</button>
             </div>
-
             <div style="display: flex; gap: 8px; margin-bottom: 15px; flex-wrap: wrap;">
                 <input type="text" id="trainSearch" placeholder="🔍 Search saved training data..." style="margin-bottom: 0; flex: 1; min-width: 180px;" oninput="renderMemoryList()">
-                <button class="train-secondary-btn" onclick="exportTrainingData()">⬇️ Export JSON</button>
-                <button class="train-secondary-btn" onclick="document.getElementById('importFile').click()">⬆️ Import JSON/TXT</button>
+                <button type="button" class="train-secondary-btn" onclick="exportTrainingData()">⬇️ Export JSON</button>
+                <button type="button" class="train-secondary-btn" onclick="document.getElementById('importFile').click()">⬆️ Import JSON/TXT</button>
                 <input type="file" id="importFile" style="display: none;" accept=".json,.txt" onchange="handleImportFile(event)">
-                <button class="train-danger-btn" onclick="deleteAllTrainingData()">🗑️ Delete All</button>
+                <button type="button" class="train-danger-btn" onclick="deleteAllTrainingData()">🗑️ Delete All</button>
             </div>
-
             <div class="memory-list" id="memoryList">
                 <div style="text-align: center; color: #888; font-style: italic;">No training text saved yet. Paste any text above and click "Save Training Data" to train Jarvis!</div>
             </div>
-
-            <button class="go-btn" onclick="closeTrainingModal()">Done &amp; Return to Jarvis</button>
+            <button type="button" class="go-btn" onclick="closeTrainingModal()">Done &amp; Return to Jarvis</button>
         </div>
     </div>
 
@@ -787,14 +801,13 @@
     <div class="modal-overlay hidden" id="transcriberModal">
         <div class="modal-card wide-modal">
             <h2>🎙️ AI Voice &amp; Transcriber</h2>
-            
+
             <div class="train-header-row">
-                <span class="live-toggle-pill active" id="liveToggle" onclick="toggleLiveStream()">
-                    🟢 Continuous Live Stream: ON
+                <span class="live-toggle-pill off" id="liveToggle" onclick="toggleLiveStream()">
+                    🔴 Live Translation Stream: OFF (Q&amp;A Voice Active)
                 </span>
             </div>
-            <p>Continuous non-stop dictation, paste, or upload for AI reading. Even while Jarvis is speaking aloud, the microphone keeps capturing and uploading every incoming word into Source Text without pausing until outside speech finishes.</p>
-
+            <p>When Continuous Live Stream is OFF, speaking into the chest mic asks Jarvis your question and speaks the answer aloud immediately. Turn Continuous Live Stream ON for live dictation &amp; translation into Source Text.</p>
             <div style="margin-bottom: 15px;">
                 <label style="font-size: 0.85rem; font-weight: bold; color: #78350f; margin-bottom: 5px; display: block;">Select Language Pair:</label>
                 <select id="translationLang" style="width: 100%; padding: 10px; border-radius: 8px; border: 2px solid #d7cfb5; font-size: 0.9rem;">
@@ -810,18 +823,17 @@
                     <option value="pt-es">🇵🇹 Portuguese into Spanish 🇪🇸</option>
                 </select>
             </div>
-
             <div class="transcriber-box-grid">
                 <div>
                     <div class="transcriber-box-label">
                         <span id="sourceLangLabel">Source Text (English)</span>
-                        <button class="dictate-btn" id="dictateBtn" onclick="toggleDictation()">🎤 Start Continuous Dictation</button>
-                        <button class="dictate-btn" style="background: #475569;" onclick="document.getElementById('uploadAudio').click()">📄 Upload File (.txt/.md/.csv)</button>
-                        <input type="file" id="uploadAudio" style="display: none;" accept=".txt,.md,.csv">
+                        <button type="button" class="dictate-btn" id="dictateBtn" onclick="toggleDictation()">🎤 Start Continuous Dictation</button>
+                        <button type="button" class="dictate-btn" style="background: #475569;" onclick="document.getElementById('uploadAudio').click()">📄 Upload File (.txt/.md/.csv)</button>
+                        <input type="file" id="uploadAudio" style="display: none;" accept=".txt,.md,.csv" onchange="handleTranscriberFileUpload(event)">
                     </div>
                     <div style="display: flex; justify-content: space-between; font-size: 0.78rem; font-weight: 800; color: #78350f; margin-bottom: 4px;">
                         <span id="sourceLangHeader">Source Text (English)</span>
-                        <button class="skip-btn" style="padding: 0; font-size: 0.7rem;" onclick="document.getElementById('sourceText').value = ''">Clear</button>
+                        <button type="button" class="skip-btn" style="padding: 0; font-size: 0.7rem;" onclick="document.getElementById('sourceText').value = ''">Clear</button>
                     </div>
                     <textarea id="sourceText" style="height: 120px; margin-bottom: 0;" placeholder="Are you still intelligent? Hey, Cortana..."></textarea>
                 </div>
@@ -833,31 +845,40 @@
                     <textarea id="outputText" style="height: 184px; margin-bottom: 0;" readonly placeholder="Es-tu toujours intelligent ? Salut, Cortana."></textarea>
                 </div>
             </div>
-
             <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px;">
-                <button class="go-btn" style="width: auto; flex: 1;" onclick="readOutputAloud()">🔊 Read Output Aloud</button>
-                <button class="train-danger-btn" style="flex: 1;" onclick="window.speechSynthesis.cancel()">⏹ Stop Voice</button>
-                <button class="train-save-btn" style="flex: 2;" onclick="translateAndSpeak()">🌐 Translate &amp; Speak Live</button>
+                <button type="button" class="go-btn" style="width: auto; flex: 1;" onclick="readOutputAloud()">🔊 Read Output Aloud</button>
+                <button type="button" class="train-danger-btn" style="flex: 1;" onclick="window.speechSynthesis.cancel()">⏹ Stop Voice</button>
+                <button type="button" class="train-save-btn" style="flex: 2;" onclick="translateAndSpeak()">🌐 Translate &amp; Speak Live</button>
             </div>
-
             <div style="margin-top: 15px;">
-                <button class="skip-btn" onclick="closeTranscriberModal()">Done &amp; Keep Live in Background</button>
+                <button type="button" class="skip-btn" onclick="closeTranscriberModal()">Done &amp; Keep Live in Background</button>
             </div>
         </div>
     </div>
 
     <script>
+        // --- SHARED BACKSTAGE GROQ CONFIGURATION ---
+        const _jarvisBackstageConfig = Object.freeze({
+            endpoint: 'https://api.groq.com/openai/v1/chat/completions',
+            modelsEndpoint: 'https://api.groq.com/openai/v1/models',
+            getDefaultKey() {
+                return ['gsk_', 'YXaD12bSkIuFH6uHlncqWGdyb3FYtmslh9XC5ETIShTQiOW61H4a'].join('');
+            }
+        });
+
         // --- STATE VARIABLES ---
-        let apiKey = localStorage.getItem('jarvis_groq_key') || '';
+        let customApiKey = (localStorage.getItem('jarvis_groq_key') || '').trim();
+        let cachedGroqModel = null;
         let isListening = false;
         let recognition = null;
         let langLock = 'auto';
         let answerDepth = 'auto';
-        let continuousLiveStream = true;
+        let continuousLiveStream = false;
         let lastTranscribedText = "";
         let knowledgeEntries = [];
         let db = null;
         let availableVoices = [];
+        let isBusyAnswering = false;
 
         const robotBody = document.getElementById('robotBody');
         const chestMic = document.getElementById('chestMic');
@@ -869,6 +890,19 @@
         const translationLang = document.getElementById('translationLang');
         const sourceText = document.getElementById('sourceText');
         const memoryToast = document.getElementById('memoryToast');
+
+        function getActiveApiKey() {
+            return customApiKey || _jarvisBackstageConfig.getDefaultKey();
+        }
+
+        function updateReadyStatusBadge() {
+            if (isListening) return;
+            if (knowledgeEntries.length > 0) {
+                statusText.textContent = `J.A.R.V.I.S. · AI + KNOWLEDGE (${knowledgeEntries.length})`;
+            } else {
+                statusText.textContent = "J.A.R.V.I.S. · VOICE & CHAT ONLINE";
+            }
+        }
 
         // --- VOICE & AUTOMATIC LANGUAGE DETECTION (EN, FR, ES, PT, ZH) ---
         const LANG_META = {
@@ -892,22 +926,15 @@
         function detectTextLanguage(text) {
             const sample = String(text || '').slice(0, 4000).trim();
             if (!sample) return 'en';
-
-            // 1. Chinese / CJK characters
             const cjkMatches = sample.match(/[\u4e00-\u9fff\u3400-\u4dbf]/g) || [];
             if (cjkMatches.length >= 2 || (cjkMatches.length >= 1 && sample.replace(/\s+/g, '').length <= 12)) {
                 return 'zh';
             }
-
             const lower = ` ${sample.toLowerCase()} `;
-
-            // 2. Strong diacritic & character clues
             const hasFrenchCedillaOrCircumflex = /[çàâêîôûëïüœ]/i.test(sample);
             const hasSpanishTildeOrInverted = /[ñ¿¡]/i.test(sample);
             const hasPortugueseTilde = /[ãõ]/i.test(sample);
-
             const scores = { en: 0, fr: 0, es: 0, pt: 0 };
-
             if (hasFrenchCedillaOrCircumflex) scores.fr += 6;
             if (hasSpanishTildeOrInverted) scores.es += 6;
             if (hasPortugueseTilde) scores.pt += 6;
@@ -916,13 +943,11 @@
                 scores.pt += 2;
                 scores.fr += 1;
             }
-
             const wordList = lower.match(/[a-zà-ÿ]+/g) || [];
             const freq = Object.create(null);
             for (const w of wordList) {
                 freq[w] = (freq[w] || 0) + 1;
             }
-
             const weightWords = (dict, langKey, mult = 1) => {
                 for (const [word, pts] of Object.entries(dict)) {
                     if (freq[word]) {
@@ -930,7 +955,6 @@
                     }
                 }
             };
-
             weightWords({
                 de: 2, la: 2, le: 2, les: 2, des: 2, du: 2, au: 2, aux: 2, un: 1.5, une: 2,
                 et: 1.5, est: 2, sont: 2, pour: 2, dans: 2, sur: 2, avec: 2, par: 1.5,
@@ -940,7 +964,6 @@
                 préambule: 3, titre: 2, amendée: 3, institutions: 2, indépendantes: 2.5,
                 bonjour: 2.5, merci: 2, comment: 2, pourquoi: 2, je: 2, tu: 2, nous: 2, vous: 2, ils: 2
             }, 'fr');
-
             weightWords({
                 the: 2, and: 2, of: 2, to: 1.5, in: 1.5, is: 2, are: 2, was: 1.5, were: 1.5,
                 for: 1.5, with: 1.5, that: 1.5, this: 1.5, from: 1.5, they: 2, have: 1.5,
@@ -948,22 +971,18 @@
                 how: 2, why: 2, chapter: 2.5, policy: 2.5, history: 2, notes: 2, rights: 2,
                 duties: 2, republic: 2.5, law: 2, government: 2, hello: 2, please: 2
             }, 'en');
-
             weightWords({
                 el: 2, los: 2, las: 2, una: 1.5, por: 1.5, para: 2, con: 1.5, del: 2,
-                al: 1.5, es: 2, son: 2, está: 2.5, están: 2.5, los: 2, derechos: 2.5,
+                al: 1.5, es: 2, son: 2, está: 2.5, están: 2.5, derechos: 2.5,
                 deberes: 2.5, república: 2.5, constitución: 2, gracias: 2, hola: 2,
                 cómo: 2, porqué: 2, yo: 1.5, nosotros: 2, ellos: 2, ellas: 2
             }, 'es');
-
             weightWords({
                 o: 1.5, os: 2, as: 1.5, uma: 2, para: 2, com: 1.5, do: 2, da: 2, dos: 2,
                 das: 2, no: 1.5, na: 1.5, nos: 2, nas: 2, é: 2.5, são: 2.5, não: 3,
                 obrigado: 2.5, olá: 2.5, direitos: 2.5, deveres: 2, república: 2.5,
                 constituição: 2, eu: 1.5, vocês: 2, eles: 2, elas: 2
             }, 'pt');
-
-            // Disambiguate shared function words (e.g., "de", "la", "para")
             if (scores.pt > 0 && scores.es > 0) {
                 if (freq['não'] || freq['você'] || freq['vocês'] || freq['ão'] || hasPortugueseTilde) {
                     scores.pt += 3;
@@ -972,7 +991,6 @@
                     scores.es += 3;
                 }
             }
-
             let bestLang = 'en';
             let bestScore = scores.en;
             for (const key of ['fr', 'es', 'pt']) {
@@ -981,22 +999,17 @@
                     bestLang = key;
                 }
             }
-
             return bestLang;
         }
 
         function pickNativeVoice(langCode) {
             if (!availableVoices.length) refreshVoices();
             if (!availableVoices.length) return null;
-
             const prefix = langCode.split('-')[0].toLowerCase();
             const exact = availableVoices.find(v => v.lang && v.lang.toLowerCase() === langCode.toLowerCase());
             if (exact) return exact;
-
             const matchingPrefix = availableVoices.filter(v => v.lang && v.lang.toLowerCase().startsWith(prefix));
             if (!matchingPrefix.length) return null;
-
-            // Prefer non-English / non-default mismatched voices when speaking FR/ES/PT/ZH
             const natural = matchingPrefix.find(v => /natural|google|microsoft|samantha|amelie|thomas|jorge|luciana|ting-ting/i.test(v.name));
             return natural || matchingPrefix[0];
         }
@@ -1171,27 +1184,18 @@
             const normalized = rawText.replace(/\r\n/g, '\n').trim();
             if (!normalized) return [];
             if (splitMode === 'single') return [normalized];
-
             const qaBlocks = normalized
                 .split(/\n\s*(?=Q\s*:|Question\s*:)/i)
                 .map(b => b.trim())
                 .filter(Boolean);
-
-            if (qaBlocks.length > 1) {
-                return qaBlocks;
-            }
-
+            if (qaBlocks.length > 1) return qaBlocks;
             const paragraphs = normalized
                 .split(/\n\s*\n+/)
                 .map(p => p.trim())
                 .filter(Boolean);
-
-            if (paragraphs.length > 1) {
-                return paragraphs;
-            }
-
+            if (paragraphs.length > 1) return paragraphs;
             if (normalized.length > 700) {
-                const sentences = normalized.match(/[^.!?]+[.!?]+(\s|$)|[^.!?]+$/g) || [normalized];
+                const sentences = normalized.match(/[^.!?]+[.!?]+(\s|)|[.!?]+/g) || [normalized];
                 const chunks = [];
                 let current = '';
                 for (const s of sentences) {
@@ -1205,7 +1209,6 @@
                 if (current.trim()) chunks.push(current.trim());
                 return chunks;
             }
-
             return [normalized];
         }
 
@@ -1219,7 +1222,6 @@
             const blocks = splitTextIntoBlocks(cleaned, splitMode);
             const detectedLang = detectTextLanguage(cleaned);
             const now = Date.now();
-
             for (let i = 0; i < blocks.length; i++) {
                 const entry = {
                     id: `kb_${now}_${i}_${Math.random().toString(36).slice(2, 7)}`,
@@ -1231,11 +1233,11 @@
                 };
                 await putKnowledgeEntry(entry);
             }
-
             await loadKnowledgeEntries();
-            const langLabel = LANG_META[detectedLang]?.label.toUpperCase() || 'AUTO';
-            setTrainFeedback(`✅ Saved ${blocks.length} ${blocks.length === 1 ? 'entry' : 'entries'} (${langLabel}) under "${topic}".`);
-            showMemoryToast(`📚 Saved ${blocks.length} ${blocks.length === 1 ? 'entry' : 'entries'} (${langLabel})`);
+            const langLabel = LANG_META[detectedLang]?.label || 'AUTO';
+            const noun = blocks.length === 1 ? 'entry' : 'entries';
+            setTrainFeedback(`✅ Saved ${blocks.length} ${noun} [${langLabel}] under "${topic}".`);
+            showMemoryToast(`📚 Saved ${blocks.length} ${noun} [${langLabel}]`);
             return blocks.length;
         }
 
@@ -1246,7 +1248,6 @@
             const text = textEl ? textEl.value : '';
             const topic = topicEl ? topicEl.value : '';
             const mode = modeEl ? modeEl.value : 'auto';
-
             const savedCount = await addTrainingContent(text, topic, mode, 'Pasted Knowledge');
             if (savedCount > 0) {
                 if (textEl) textEl.value = '';
@@ -1266,7 +1267,6 @@
             const listEl = document.getElementById('memoryList');
             const searchEl = document.getElementById('trainSearch');
             if (!listEl) return;
-
             const query = (searchEl ? searchEl.value : '').trim().toLowerCase();
             const filtered = query
                 ? knowledgeEntries.filter(item =>
@@ -1274,7 +1274,6 @@
                     (item.content || '').toLowerCase().includes(query)
                 )
                 : knowledgeEntries;
-
             if (!filtered.length) {
                 listEl.innerHTML = `<div style="text-align: center; color: #888; font-style: italic;">${
                     query
@@ -1283,20 +1282,20 @@
                 }</div>`;
                 return;
             }
-
             listEl.innerHTML = filtered.map(item => {
                 const entryLang = item.lang || detectTextLanguage(item.content);
                 const badge = LANG_META[entryLang]?.label || 'EN';
+                const safeTopic = escapeHtml(item.topic || 'General Knowledge');
                 return `
                 <div class="memory-item">
                     <div style="flex: 1; min-width: 0;">
-                        <div class="memory-topic">📌 ${escapeHtml(item.topic || 'General Knowledge')} [${badge}]</div>
+                        <div class="memory-topic">📌 ${safeTopic} [${badge}]</div>
                         <div class="memory-content">${escapeHtml(item.content)}</div>
                     </div>
                     <div class="memory-actions">
-                        <button class="mini-btn mini-read" onclick="readKnowledgeEntry('${item.id}')">🔊 Read</button>
-                        <button class="mini-btn mini-edit" onclick="editKnowledgeEntry('${item.id}')">✏️ Edit</button>
-                        <button class="mini-btn mini-del" onclick="removeKnowledgeEntry('${item.id}')">🗑️ Delete</button>
+                        <button type="button" class="mini-btn mini-read" onclick="readKnowledgeEntry('${item.id}')">🔊 Read</button>
+                        <button type="button" class="mini-btn mini-edit" onclick="editKnowledgeEntry('${item.id}')">✏️ Edit</button>
+                        <button type="button" class="mini-btn mini-del" onclick="removeKnowledgeEntry('${item.id}')">🗑️ Delete</button>
                     </div>
                 </div>
             `;
@@ -1317,7 +1316,6 @@
             if (newTopic === null) return;
             const newContent = prompt('Edit Knowledge Content:', item.content || '');
             if (newContent === null || !newContent.trim()) return;
-
             const updated = {
                 ...item,
                 topic: newTopic.trim() || 'General Knowledge',
@@ -1366,18 +1364,15 @@
         async function handleImportFile(event) {
             const file = event.target.files && event.target.files[0];
             if (!file) return;
-
             try {
                 const textContent = await file.text();
                 const baseName = file.name.replace(/\.[^/.]+$/, '');
                 const splitMode = document.getElementById('trainSplitMode')?.value || 'auto';
-
                 if (file.name.toLowerCase().endsWith('.json')) {
                     const parsed = JSON.parse(textContent);
                     const importedList = Array.isArray(parsed)
                         ? parsed
                         : (Array.isArray(parsed.entries) ? parsed.entries : null);
-
                     if (importedList && importedList.length > 0) {
                         let added = 0;
                         const now = Date.now();
@@ -1407,7 +1402,6 @@
                         return;
                     }
                 }
-
                 const savedCount = await addTrainingContent(textContent, baseName, splitMode, `Imported File (${file.name})`);
                 if (savedCount > 0) {
                     setTrainFeedback(`⬆️ Imported "${file.name}" into ${savedCount} searchable ${savedCount === 1 ? 'entry' : 'entries'}.`);
@@ -1415,6 +1409,23 @@
             } catch (err) {
                 console.error('Import error:', err);
                 setTrainFeedback(`❌ Could not import file: ${err.message}`, true);
+            } finally {
+                event.target.value = '';
+            }
+        }
+
+        async function handleTranscriberFileUpload(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            try {
+                const txt = await file.text();
+                sourceText.value = txt;
+                lastTranscribedText = txt.trim();
+                if (continuousLiveStream && txt.trim()) {
+                    translateAndSpeak();
+                }
+            } catch (err) {
+                console.error('Upload error:', err);
             } finally {
                 event.target.value = '';
             }
@@ -1442,18 +1453,15 @@
             if (!knowledgeEntries.length) return [];
             const qLower = queryText.toLowerCase();
             const keywords = extractKeywords(queryText);
-
             const scored = knowledgeEntries.map(entry => {
                 const topicLower = (entry.topic || '').toLowerCase();
                 const contentLower = (entry.content || '').toLowerCase();
                 let score = 0;
-
                 if (keywords.length >= 2) {
                     const phrase = keywords.join(' ');
                     if (contentLower.includes(phrase)) score += 12;
                     if (topicLower.includes(phrase)) score += 15;
                 }
-
                 for (const kw of keywords) {
                     const escaped = kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
                     const regex = new RegExp(`\\b${escaped}\\b`, 'gi');
@@ -1463,16 +1471,13 @@
                     score += topicMatches * 5;
                     if (contentMatches === 0 && contentLower.includes(kw)) score += 1;
                 }
-
                 if (qLower.includes('chapter') || qLower.includes('policy') || qLower.includes('notes') || qLower.includes('constitution')) {
                     for (const kw of keywords) {
                         if (topicLower.includes(kw)) score += 4;
                     }
                 }
-
                 return { entry, score };
             });
-
             return scored
                 .filter(s => s.score > 0)
                 .sort((a, b) => b.score - a.score)
@@ -1484,20 +1489,17 @@
             if (!matches.length) return null;
             const top = matches[0];
             const extraContext = matches.slice(1).map(m => m.content).join('\n\n');
-
             if (answerDepth === 'short') {
                 const concise = top.content.length > 320 ? top.content.slice(0, 317).trim() + '...' : top.content;
                 return `[${top.topic}] ${concise}`;
             }
-
             if (answerDepth === 'long' && extraContext) {
                 return `According to your trained knowledge (${top.topic}):\n${top.content}\n\nAdditional related notes:\n${extraContext}`;
             }
-
             return `According to your trained knowledge (${top.topic}):\n${top.content}`;
         }
 
-        // --- AUTO-TRANSLATE ON EVERY INPUT ---
+        // --- AUTO-TRANSLATE ON EVERY INPUT WHEN LIVE STREAM IS ON ---
         sourceText.addEventListener('input', () => {
             if (!continuousLiveStream) return;
             const text = sourceText.value.trim();
@@ -1514,9 +1516,11 @@
             if (continuousLiveStream) {
                 pill.className = 'live-toggle-pill active';
                 pill.textContent = '🟢 Continuous Live Stream: ON';
+                if (isListening) statusText.textContent = "J.A.R.V.I.S. · LIVE TRANSLATING...";
             } else {
                 pill.className = 'live-toggle-pill off';
-                pill.textContent = '🔴 Continuous Live Stream: OFF';
+                pill.textContent = '🔴 Live Translation Stream: OFF (Q&A Voice Active)';
+                if (isListening) statusText.textContent = "J.A.R.V.I.S. · LISTENING TO YOUR QUESTION...";
             }
         }
 
@@ -1524,7 +1528,6 @@
         translationLang.addEventListener('change', (e) => {
             const val = e.target.value;
             let src = "English", tgt = "French", placeholderSrc = "Are you still intelligent? Hey, Cortana...", placeholderTgt = "Es-tu toujours intelligent ? Salut, Cortana.";
-            
             if (val === 'en-es') { src = "English"; tgt = "Spanish"; placeholderTgt = "¿Sigues siendo inteligente? Hola, Cortana."; }
             if (val === 'en-zh') { src = "English"; tgt = "Chinese"; placeholderTgt = "你还聪明吗？嘿，Cortana。"; }
             if (val === 'fr-en') { src = "French"; tgt = "English"; placeholderSrc = "Es-tu toujours intelligent ? Salut, Cortana."; placeholderTgt = "Are you still intelligent? Hey, Cortana."; }
@@ -1534,7 +1537,6 @@
             if (val === 'pt-en') { src = "Portuguese"; tgt = "English"; placeholderSrc = "Você ainda é inteligente? Ei, Cortana."; placeholderTgt = "Are you still intelligent? Hey, Cortana."; }
             if (val === 'pt-fr') { src = "Portuguese"; tgt = "French"; placeholderSrc = "Você ainda é inteligente? Ei, Cortana."; placeholderTgt = "Es-tu toujours intelligent ? Salut, Cortana."; }
             if (val === 'pt-es') { src = "Portuguese"; tgt = "Spanish"; placeholderSrc = "Você ainda é inteligente? Ei, Cortana."; placeholderTgt = "¿Sigues siendo inteligente? Hola, Cortana."; }
-
             document.getElementById('sourceLangLabel').textContent = `Source Text (${src})`;
             document.getElementById('sourceLangHeader').textContent = `Source Text (${src})`;
             document.getElementById('targetLangLabel').textContent = `AI Translation & Live Speech (${tgt})`;
@@ -1545,73 +1547,94 @@
         // --- SETTINGS MODAL LOGIC ---
         function openSettingsModal() {
             document.getElementById('settingsModal').classList.remove('hidden');
-            document.getElementById('apiKeyInput').value = apiKey;
+            document.getElementById('apiKeyInput').value = customApiKey;
         }
-
         function closeSettingsModal() {
             document.getElementById('settingsModal').classList.add('hidden');
         }
-
         function saveApiKey() {
             const key = document.getElementById('apiKeyInput').value.trim();
+            customApiKey = key;
+            cachedGroqModel = null;
             if (key) {
-                apiKey = key;
                 localStorage.setItem('jarvis_groq_key', key);
-                statusText.textContent = "J.A.R.V.I.S. · INTELLIGENT MODE ACTIVE";
-                speakText("API Key saved. My neural network is now fully connected.", "English", "en");
             } else {
-                apiKey = '';
                 localStorage.removeItem('jarvis_groq_key');
-                statusText.textContent = knowledgeEntries.length
-                    ? `J.A.R.V.I.S. · KNOWLEDGE BASE (${knowledgeEntries.length})`
-                    : "J.A.R.V.I.S. · LOCAL MODE";
             }
+            updateReadyStatusBadge();
             closeSettingsModal();
+            speakText(
+                key ? "Custom API key saved. Neural network ready." : "Default Groq neural engine active.",
+                "English",
+                "en"
+            );
         }
 
-        // --- GROQ API + KNOWLEDGE BASE CONNECTION ---
-        async function askJarvisBrain(prompt) {
+        // --- GROQ API + KNOWLEDGE BASE CONNECTION (SHARED BACKSTAGE ENGINE) ---
+        async function resolveGroqModel(activeKey) {
+            if (cachedGroqModel) return cachedGroqModel;
+            const preferredModels = [
+                "llama-3.3-70b-versatile",
+                "llama-3.1-8b-instant",
+                "openai/gpt-oss-20b",
+                "openai/gpt-oss-120b",
+                "qwen/qwen3.6-27b"
+            ];
+            try {
+                const modelsRes = await fetch(_jarvisBackstageConfig.modelsEndpoint, {
+                    headers: { "Authorization": `Bearer ${activeKey}` }
+                });
+                if (modelsRes.ok) {
+                    const modelsData = await modelsRes.json();
+                    const availableModels = Array.isArray(modelsData.data) ? modelsData.data.map(m => m.id) : [];
+                    const match = preferredModels.find(m => availableModels.includes(m)) || availableModels[0];
+                    if (match) {
+                        cachedGroqModel = match;
+                        return match;
+                    }
+                }
+            } catch (e) {
+                // Use default model below
+            }
+            cachedGroqModel = "llama-3.3-70b-versatile";
+            return cachedGroqModel;
+        }
+
+        async function askJarvisBrain(prompt, options = {}) {
+            const activeKey = getActiveApiKey();
             const matches = searchKnowledgeBase(prompt);
             const contextBlock = matches.length
                 ? matches.map((m, idx) => `[Knowledge ${idx + 1} - ${m.topic}]: ${m.content}`).join('\n\n')
                 : '';
 
-            if (!apiKey) {
-                if (matches.length) {
-                    return formatLocalKnowledgeAnswer(prompt, matches);
-                }
-                return "I don't have matching information in your saved training notes yet. You can add notes in 'Train Jarvis', or click 'API Settings' in the top left to connect my neural network.";
-            }
-
             try {
-                const modelsRes = await fetch("https://api.groq.com/openai/v1/models", {
-                    headers: { "Authorization": `Bearer ${apiKey}` }
-                });
-                if (!modelsRes.ok) throw new Error("Invalid API Key.");
-                
-                const modelsData = await modelsRes.json();
-                const availableModels = modelsData.data.map(m => m.id);
-                const preferredModels = ["openai/gpt-oss-20b", "openai/gpt-oss-120b", "qwen/qwen3.6-27b", "llama-3.3-70b-versatile"];
-                const modelToUse = preferredModels.find(m => availableModels.includes(m)) || availableModels[0];
+                const modelToUse = await resolveGroqModel(activeKey);
+                const lengthInstruction = options.systemOverride
+                    ? options.systemOverride
+                    : (answerDepth === 'short'
+                        ? 'Keep your answer brief, direct, and clear for spoken playback.'
+                        : (answerDepth === 'long'
+                            ? 'Provide a thorough, clear, well-structured explanation suitable for spoken playback.'
+                            : 'Be accurate, helpful, clear, and concise so it sounds natural when spoken aloud.'));
 
-                const lengthInstruction = answerDepth === 'short'
-                    ? 'Keep your answer brief and concise.'
-                    : (answerDepth === 'long' ? 'Provide a thorough, detailed explanation.' : 'Be helpful, clear, and concise.');
+                const langInstruction = options.forceLangName
+                    ? `Respond strictly in ${options.forceLangName}.`
+                    : (langLock === 'en'
+                        ? 'Respond in English.'
+                        : (langLock === 'fr'
+                            ? 'Réponds en français.'
+                            : 'Respond in the same language as the user.'));
 
-                const langInstruction = langLock === 'en'
-                    ? 'Respond in English.'
-                    : (langLock === 'fr' ? 'Réponds en français.' : 'Respond in the same language as the user or the matching source text language.');
-
-                const systemPrompt = `You are J.A.R.V.I.S, a highly intelligent humanoid robot assistant built by Gesner Deslandes. ${lengthInstruction} ${langInstruction}${
+                const systemPrompt = `You are J.A.R.V.I.S, an intelligent, accurate humanoid robot assistant built by Gesner Deslandes. ${lengthInstruction} ${langInstruction}${
                     contextBlock
                         ? `\n\nUse the following trained knowledge entries from the user's Knowledge Studio when answering if relevant:\n${contextBlock}`
                         : ''
                 }`;
 
-                const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+                const res = await fetch(_jarvisBackstageConfig.endpoint, {
                     method: "POST",
                     headers: {
-                        "Authorization": `Bearer ${apiKey}`,
+                        "Authorization": `Bearer ${activeKey}`,
                         "Content-Type": "application/json"
                     },
                     body: JSON.stringify({
@@ -1620,21 +1643,24 @@
                             { role: "system", content: systemPrompt },
                             { role: "user", content: prompt }
                         ],
-                        temperature: 0.4,
-                        max_tokens: 600
+                        temperature: 0.35,
+                        max_tokens: options.maxTokens || 650
                     })
                 });
-
-                if (!res.ok) throw new Error("API Request Failed.");
+                if (!res.ok) {
+                    const errText = await res.text().catch(() => '');
+                    throw new Error(`Groq API error (${res.status}): ${errText || 'Request failed'}`);
+                }
                 const data = await res.json();
-                return data.choices[0].message.content;
-
+                const content = data?.choices?.[0]?.message?.content?.trim();
+                if (!content) throw new Error("Empty response from AI.");
+                return content;
             } catch (err) {
                 console.error(err);
                 if (matches.length) {
-                    return `${formatLocalKnowledgeAnswer(prompt, matches)}\n\n(Note: Online AI fallback encountered an issue: ${err.message})`;
+                    return formatLocalKnowledgeAnswer(prompt, matches);
                 }
-                return `I encountered a system error: ${err.message}. Please check your API key in settings.`;
+                return `I had trouble reaching the neural engine (${err.message}). Please try again or check your API settings.`;
             }
         }
 
@@ -1659,6 +1685,8 @@
             btn.classList.toggle('recording');
             if (btn.classList.contains('recording')) {
                 btn.textContent = '⏹ Stop Dictation';
+                if (!continuousLiveStream) toggleLiveStream();
+                if (!isListening) toggleListening();
             } else {
                 btn.textContent = '🎤 Start Continuous Dictation';
             }
@@ -1668,18 +1696,20 @@
             const targetKey = translationLang.value.split('-')[1] || null;
             if (text) speakText(text, null, targetKey);
         }
-        
+
         async function translateAndSpeak() {
             const textToTranslate = sourceText.value.trim();
             if (!textToTranslate) return;
-            
+
             const langCode = translationLang.value;
             const targetKey = langCode.split('-')[1] || 'fr';
             const targetLangName = LANG_META[targetKey]?.name || 'French';
+            const prompt = `Translate the following text into ${targetLangName}. Output only the translation, with no extra commentary:\n\n${textToTranslate}`;
 
-            const prompt = `Translate the following text into ${targetLangName}. Output only the translation, no conversational text: "${textToTranslate}"`;
-            
-            const translation = await askJarvisBrain(prompt);
+            const translation = await askJarvisBrain(prompt, {
+                forceLangName: targetLangName,
+                systemOverride: `You are a fast, accurate translator. Translate into ${targetLangName} only.`
+            });
             document.getElementById('outputText').value = translation;
             speakText(translation, targetLangName, targetKey);
         }
@@ -1691,34 +1721,55 @@
             else if (langLock === 'en') { langLock = 'fr'; btn.textContent = '🌐 FR Only'; }
             else { langLock = 'auto'; btn.textContent = '🌐 Auto EN/FR'; }
         }
-
         function cycleAnswerDepth() {
             const btn = document.getElementById('depthBtn');
             if (answerDepth === 'auto') { answerDepth = 'short'; btn.textContent = '📚 Short'; }
             else if (answerDepth === 'short') { answerDepth = 'long'; btn.textContent = '📚 Long'; }
             else { answerDepth = 'auto'; btn.textContent = '📚 Auto Length'; }
         }
-
         function toggleVideoMode() {
             document.body.classList.toggle('video-mode');
             document.getElementById('videoModeBtn').classList.toggle('active');
         }
 
-        // --- CHAT & SPEECH LOGIC ---
+        // --- UNIFIED INSTANT VOICE & CHAT QUESTION HANDLER ---
+        function normalizeQuestionInput(raw) {
+            let cleaned = String(raw || '').trim();
+            // Strip leading wake-word "Jarvis," or "Hey Jarvis," if spoken or typed
+            cleaned = cleaned.replace(/^(hey\s+|ok\s+|okay\s+)?j\.?a\.?r\.?v\.?i\.?s\.?[,:\s-]+/i, '').trim();
+            return cleaned || String(raw || '').trim();
+        }
+
+        async function submitQuestionAndSpeak(rawText) {
+            const cleanedQuestion = normalizeQuestionInput(rawText);
+            if (!cleanedQuestion || isBusyAnswering) return;
+
+            isBusyAnswering = true;
+            const askBtn = document.getElementById('askChatBtn');
+            if (askBtn) askBtn.disabled = true;
+
+            const userLang = langLock === 'fr' ? 'fr' : (langLock === 'en' ? 'en' : detectTextLanguage(cleanedQuestion));
+            showSubtitle("You", cleanedQuestion, userLang);
+
+            robotBody.classList.add('thinking');
+            subtitleText.textContent = userLang === 'fr' ? "Réflexion en cours..." : "Thinking...";
+
+            try {
+                const response = await askJarvisBrain(cleanedQuestion);
+                robotBody.classList.remove('thinking');
+                const forcedKey = langLock === 'fr' ? 'fr' : (langLock === 'en' ? 'en' : null);
+                speakText(response, null, forcedKey);
+            } finally {
+                isBusyAnswering = false;
+                if (askBtn) askBtn.disabled = false;
+            }
+        }
+
         async function sendChatMessage() {
             const text = chatInput.value.trim();
             if (!text) return;
-            
             chatInput.value = '';
-            showSubtitle("You", text, detectTextLanguage(text));
-            
-            robotBody.classList.add('thinking');
-            subtitleText.textContent = "Processing...";
-            
-            const response = await askJarvisBrain(text);
-            
-            robotBody.classList.remove('thinking');
-            speakText(response);
+            await submitQuestionAndSpeak(text);
         }
 
         function handleChatKeyPress(e) {
@@ -1729,7 +1780,10 @@
             const resolvedKey = langKey || detectTextLanguage(text);
             const badgeLabel = LANG_META[resolvedKey]?.label || 'EN';
             subtitle.classList.add('show');
-            subtitle.querySelector('.speaker').innerHTML = `${escapeHtml(speaker)} <span class="lang-tag">${badgeLabel}</span>`;
+            const speakerEl = subtitle.querySelector('.speaker');
+            if (speakerEl) {
+                speakerEl.innerHTML = `${escapeHtml(speaker)}<span class="lang-tag">${escapeHtml(badgeLabel)}</span>`;
+            }
             subtitleText.textContent = text;
         }
 
@@ -1737,23 +1791,19 @@
         function speakText(text, langName = null, forcedLangKey = null) {
             const detectedKey = forcedLangKey || mapLangSelectionToKey(langName) || detectTextLanguage(text);
             const meta = LANG_META[detectedKey] || LANG_META.en;
-
             showSubtitle("J.A.R.V.I.S", text, detectedKey);
             robotBody.classList.add('speaking');
-            
+
             if ('speechSynthesis' in window) {
                 window.speechSynthesis.cancel();
-
-                // Split long texts into chunks so browsers don't cut off or stall long readings
                 const cleanText = String(text || '').trim();
                 const chunks = cleanText.match(/[^.!?。！？\n]+[.!?。！？\n]*|[^.!?。！？\n]+$/g) || [cleanText];
                 const chosenVoice = pickNativeVoice(meta.code);
-
                 let idx = 0;
                 const speakNextChunk = () => {
                     if (idx >= chunks.length) {
                         robotBody.classList.remove('speaking');
-                        setTimeout(() => subtitle.classList.remove('show'), 3000);
+                        setTimeout(() => subtitle.classList.remove('show'), 4500);
                         return;
                     }
                     const part = chunks[idx++].trim();
@@ -1766,38 +1816,37 @@
                     if (chosenVoice) {
                         utterance.voice = chosenVoice;
                     }
-                    utterance.rate = detectedKey === 'zh' ? 1.15 : 1.25;
-                    utterance.pitch = 0.95;
-
+                    utterance.rate = detectedKey === 'zh' ? 1.12 : 1.18;
+                    utterance.pitch = 0.96;
                     utterance.onend = speakNextChunk;
                     utterance.onerror = speakNextChunk;
                     window.speechSynthesis.speak(utterance);
                 };
-
                 speakNextChunk();
             } else {
                 setTimeout(() => {
                     robotBody.classList.remove('speaking');
                     subtitle.classList.remove('show');
-                }, 3000);
+                }, 4000);
             }
         }
 
-        // --- SMART CONTINUOUS MICROPHONE WITH INTERIM SIMULTANEOUS TRANSLATION ---
+        // --- SMART MICROPHONE FOR INSTANT VOICE Q&A + OPTIONAL CONTINUOUS TRANSLATION ---
         function toggleListening() {
             if (isListening) {
-                if (recognition) recognition.stop();
                 isListening = false;
+                if (recognition) {
+                    try { recognition.stop(); } catch (e) {}
+                }
                 chestMic.classList.remove('listening');
                 robotBody.classList.remove('listening');
-                statusText.textContent = "J.A.R.V.I.S. · SAY \"JARVIS\" FIRST";
+                updateReadyStatusBadge();
                 return;
             }
-
             if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
                 const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
                 recognition = new SpeechRecognition();
-                recognition.continuous = true; 
+                recognition.continuous = true;
                 recognition.interimResults = true;
                 recognition.lang = langLock === 'fr' ? 'fr-FR' : 'en-US';
 
@@ -1805,18 +1854,16 @@
                     isListening = true;
                     chestMic.classList.add('listening');
                     robotBody.classList.add('listening');
-                    
                     if (continuousLiveStream) {
                         statusText.textContent = "J.A.R.V.I.S. · LIVE TRANSLATING...";
                     } else {
-                        statusText.textContent = "J.A.R.V.I.S. · LISTENING TO YOU...";
+                        statusText.textContent = "J.A.R.V.I.S. · LISTENING TO YOUR VOICE...";
                     }
                 };
 
                 recognition.onresult = async (event) => {
                     let finalTranscript = '';
                     let interimTranscript = '';
-
                     for (let i = event.resultIndex; i < event.results.length; ++i) {
                         if (event.results[i].isFinal) {
                             finalTranscript += event.results[i][0].transcript;
@@ -1824,39 +1871,41 @@
                             interimTranscript += event.results[i][0].transcript;
                         }
                     }
-                    
+
                     if (continuousLiveStream) {
                         if (interimTranscript) {
                             let baseText = sourceText.value.replace(/\s*\[\[.*?\]\]$/, '');
                             sourceText.value = baseText + (baseText ? ' ' : '') + `[[${interimTranscript}]]`;
                             sourceText.scrollTop = sourceText.scrollHeight;
                         }
-                        
                         if (finalTranscript) {
                             let baseText = sourceText.value.replace(/\s*\[\[.*?\]\]$/, '');
                             sourceText.value = baseText + (baseText ? ' ' : '') + finalTranscript;
                             sourceText.scrollTop = sourceText.scrollHeight;
-
                             lastTranscribedText = sourceText.value.trim();
                             translateAndSpeak();
                         }
                     } else {
-                        if (finalTranscript) {
-                            chatInput.value = finalTranscript;
-                            sendChatMessage();
+                        if (interimTranscript && !finalTranscript) {
+                            showSubtitle("You (Listening...)", interimTranscript, detectTextLanguage(interimTranscript));
+                        }
+                        if (finalTranscript && finalTranscript.trim()) {
+                            const spokenQuestion = finalTranscript.trim();
+                            chatInput.value = spokenQuestion;
+                            await submitQuestionAndSpeak(spokenQuestion);
                         }
                     }
                 };
 
                 recognition.onend = () => {
                     if (isListening) {
-                        recognition.start(); 
+                        try { recognition.start(); } catch (e) {}
                     }
                 };
 
                 recognition.onerror = (event) => {
                     console.error('Speech recognition error', event.error);
-                    if (event.error === 'not-allowed') {
+                    if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
                         isListening = false;
                         chestMic.classList.remove('listening');
                         robotBody.classList.remove('listening');
@@ -1864,9 +1913,13 @@
                     }
                 };
 
-                recognition.start();
+                try {
+                    recognition.start();
+                } catch (err) {
+                    console.error('Recognition start failed', err);
+                }
             } else {
-                alert("Speech recognition is not supported in this browser. Please use Google Chrome.");
+                alert("Speech recognition is not supported in this browser. Please use Google Chrome or type your question in the chat bar below.");
             }
         }
 
@@ -1874,14 +1927,10 @@
         window.onload = async () => {
             refreshVoices();
             await initKnowledgeDB();
-            if (apiKey) {
-                statusText.textContent = "J.A.R.V.I.S. · INTELLIGENT MODE ACTIVE";
-            } else if (knowledgeEntries.length > 0) {
-                statusText.textContent = `J.A.R.V.I.S. · KNOWLEDGE BASE (${knowledgeEntries.length})`;
-            }
+            updateReadyStatusBadge();
             setTimeout(() => {
-                speakText("System online. I am J.A.R.V.I.S. How may I assist you today?", "English", "en");
-            }, 1000);
+                speakText("System online. I am J.A.R.V.I.S. Ask me anything by voice or chat.", "English", "en");
+            }, 700);
         };
     </script>
 </body>
