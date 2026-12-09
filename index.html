@@ -150,8 +150,8 @@
         }
         .memory-toast {
             display: none;
-            background: rgba(15, 23, 42, 0.9);
-            border: 1px solid rgba(34, 197, 94, 0.7);
+            background: rgba(15, 23, 42, 0.92);
+            border: 1px solid rgba(34, 197, 94, 0.75);
             color: #86efac;
             padding: 6px 12px;
             border-radius: 10px;
@@ -559,7 +559,7 @@
         <div class="top-left-stack">
             <div class="status-badge" id="statusBadge">
                 <span class="status-dot" id="statusDot"></span>
-                <span id="statusText">J.A.R.V.I.S. · VOICE &amp; CHAT ONLINE</span>
+                <span id="statusText">J.A.R.V.I.S. · LIVE FACT + AUTO-LEARN</span>
             </div>
             <div class="hud-actions">
                 <button class="hud-btn settings-btn" onclick="openSettingsModal()">⚙️ API Settings</button>
@@ -746,7 +746,7 @@
 
     <!-- Chat Bar -->
     <div class="chat-bar" id="chatBar">
-        <input type="text" id="chatInput" placeholder="Ask Jarvis anything by voice or chat..." onkeypress="handleChatKeyPress(event)">
+        <input type="text" id="chatInput" placeholder="Ask a question or teach Jarvis (e.g. 'Remember that...')..." onkeypress="handleChatKeyPress(event)">
         <button type="button" id="askChatBtn" onclick="sendChatMessage()">Ask</button>
     </div>
 
@@ -770,9 +770,9 @@
                 <span class="train-stats-pill" id="trainStats">0 Entries · 0 Chars</span>
                 <span class="train-feedback" id="trainFeedback"></span>
             </div>
-            <p>Copy &amp; paste large texts, study guides, manuals, or Q: / A: pairs below. Stored in IndexedDB so Jarvis can answer your questions accurately—and Jarvis automatically detects English, French, Spanish, Portuguese, or Chinese to read it with the matching native accent.</p>
+            <p>Jarvis automatically learns from facts and corrections you give in conversation—and you can also paste study guides, manuals, or Q: / A: pairs here. Stored in IndexedDB with automatic multi-language voice detection (EN, FR, ES, PT, ZH).</p>
 
-            <input type="text" id="trainTopic" placeholder="Optional Topic / Title (e.g., Physics Chapter 4, Company Policy, History Notes)...">
+            <input type="text" id="trainTopic" placeholder="Optional Topic / Title (e.g., Current Facts, Physics Chapter 4, Company Policy)...">
             <textarea id="trainText" placeholder="Paste your training text here..."></textarea>
             <p style="font-size: 0.78rem; margin-top: -5px; margin-bottom: 10px;">Tip: You can paste huge texts! Choose 'Auto-Split Paragraphs &amp; Q&amp;A Pairs' below to turn long text into fast searchable knowledge blocks, or 'Save Entire Pasted Text as One Entry'.</p>
 
@@ -807,7 +807,7 @@
                     🔴 Live Translation Stream: OFF (Q&amp;A Voice Active)
                 </span>
             </div>
-            <p>When Continuous Live Stream is OFF, speaking into the chest mic asks Jarvis your question and speaks the answer aloud immediately. Turn Continuous Live Stream ON for live dictation &amp; translation into Source Text.</p>
+            <p>When Continuous Live Stream is OFF, speaking into the chest mic asks Jarvis your question or teaches it new facts, and Jarvis speaks the answer aloud immediately. Turn Continuous Live Stream ON for live dictation &amp; translation into Source Text.</p>
             <div style="margin-bottom: 15px;">
                 <label style="font-size: 0.85rem; font-weight: bold; color: #78350f; margin-bottom: 5px; display: block;">Select Language Pair:</label>
                 <select id="translationLang" style="width: 100%; padding: 10px; border-radius: 8px; border: 2px solid #d7cfb5; font-size: 0.9rem;">
@@ -876,6 +876,9 @@
         let continuousLiveStream = false;
         let lastTranscribedText = "";
         let knowledgeEntries = [];
+        let conversationHistory = [];
+        let lastAssistantReply = "";
+        let lastUserQuestion = "";
         let db = null;
         let availableVoices = [];
         let isBusyAnswering = false;
@@ -898,9 +901,9 @@
         function updateReadyStatusBadge() {
             if (isListening) return;
             if (knowledgeEntries.length > 0) {
-                statusText.textContent = `J.A.R.V.I.S. · AI + KNOWLEDGE (${knowledgeEntries.length})`;
+                statusText.textContent = `J.A.R.V.I.S. · LEARNED + LIVE AI (${knowledgeEntries.length})`;
             } else {
-                statusText.textContent = "J.A.R.V.I.S. · VOICE & CHAT ONLINE";
+                statusText.textContent = "J.A.R.V.I.S. · LIVE FACT + AUTO-LEARN";
             }
         }
 
@@ -1161,7 +1164,7 @@
             clearTimeout(showMemoryToast._t);
             showMemoryToast._t = setTimeout(() => {
                 memoryToast.classList.remove('show');
-            }, 3500);
+            }, 3800);
         }
 
         function setTrainFeedback(msg, isError = false) {
@@ -1234,11 +1237,133 @@
                 await putKnowledgeEntry(entry);
             }
             await loadKnowledgeEntries();
+            updateReadyStatusBadge();
             const langLabel = LANG_META[detectedLang]?.label || 'AUTO';
             const noun = blocks.length === 1 ? 'entry' : 'entries';
             setTrainFeedback(`✅ Saved ${blocks.length} ${noun} [${langLabel}] under "${topic}".`);
             showMemoryToast(`📚 Saved ${blocks.length} ${noun} [${langLabel}]`);
             return blocks.length;
+        }
+
+        // --- CONVERSATIONAL AUTO-LEARNING & CORRECTION ENGINE ---
+        function isCorrectionMessage(text) {
+            const t = String(text || '').trim().toLowerCase();
+            return /^(no+|nope|wrong|not accurate|inaccurate|incorrect|that's wrong|thats wrong|you said|actually|correction|non|faux|pas exact|ce n'est pas)\b/i.test(t) ||
+                /\b(not accurate|was wrong|is wrong|incorrect answer)\b/i.test(t);
+        }
+
+        function parseExplicitTeachMessage(text) {
+            const raw = String(text || '').trim();
+            const patterns = [
+                /^(?:please\s+)?(?:remember|learn|save|note|keep in mind|memorize|retiens|souviens-toi|apprends)\s+(?:that\s+|que\s+)?(.+)$/i,
+                /^(?:my\s+(?:name|role|job|title|email|phone|favorite\s+\w+)|the\s+(?:current\s+)?president\s+of\s+(?:the\s+)?(?:united states|usa|us|haiti|france))\s+(?:is|are|was)\s+(.+)$/i
+            ];
+            for (const p of patterns) {
+                const m = raw.match(p);
+                if (m) {
+                    return raw;
+                }
+            }
+            return null;
+        }
+
+        async function learnFromConversationTurn(userText, langKey = 'en') {
+            const raw = String(userText || '').trim();
+            if (!raw) return null;
+
+            const explicitFact = parseExplicitTeachMessage(raw);
+            const correction = isCorrectionMessage(raw);
+
+            if (!explicitFact && !correction) {
+                return null;
+            }
+
+            let factToStore = raw;
+            let topicLabel = "Learned in Conversation";
+
+            if (correction && lastUserQuestion) {
+                // Extract the corrected value if user wrote e.g. "No, that's not accurate, it is Donald Trump"
+                const afterCommaMatch = raw.match(/(?:no+|nope|wrong|not accurate|incorrect|actually|correction|non|faux)[,:\s-]+(?:that(?:'s| is)\s+(?:not\s+accurate|wrong|incorrect)[,:\s-]+)?(?:it(?:'s| is)|the\s+\w+(?:\s+\w+)*\s+is|c'est|il est)?\s*(.+)$/i);
+                const correctedPart = afterCommaMatch && afterCommaMatch[1] ? afterCommaMatch[1].trim() : raw;
+                factToStore = `Regarding "${lastUserQuestion}": ${correctedPart}`;
+                topicLabel = `Correction · ${lastUserQuestion.slice(0, 48)}`;
+            } else if (explicitFact) {
+                topicLabel = "Learned Fact";
+            }
+
+            // Replace any prior learned entry with a very similar topic so updated facts overwrite stale ones
+            const topicKeyWords = extractKeywords(topicLabel);
+            if (topicKeyWords.length > 0) {
+                const staleIds = knowledgeEntries
+                    .filter(e => e.source === 'Conversation Auto-Learn')
+                    .filter(e => {
+                        const combined = `${e.topic || ''} ${e.content || ''}`.toLowerCase();
+                        return topicKeyWords.every(kw => combined.includes(kw));
+                    })
+                    .map(e => e.id);
+                for (const sid of staleIds) {
+                    await deleteKnowledgeEntryById(sid);
+                }
+            }
+
+            const now = Date.now();
+            await putKnowledgeEntry({
+                id: `kb_learn_${now}_${Math.random().toString(36).slice(2, 6)}`,
+                topic: topicLabel,
+                content: factToStore,
+                lang: langKey,
+                source: 'Conversation Auto-Learn',
+                createdAt: now
+            });
+            await loadKnowledgeEntries();
+            updateReadyStatusBadge();
+            showMemoryToast(`🧠 Learned & saved to Jarvis memory`);
+
+            if (langKey === 'fr') {
+                return `C'est noté et enregistré dans ma mémoire : ${factToStore}. Je m'en souviendrai pour nos prochaines questions.`;
+            }
+            return `Got it—I have learned and saved that to my memory: ${factToStore}. I will use this updated answer going forward.`;
+        }
+
+        // --- LIVE FACT LOOKUP FOR UP-TO-DATE ANSWERS ---
+        function isCurrentUsPresidentQuestion(q) {
+            const s = String(q || '').toLowerCase();
+            return /\b(president|président)\b/.test(s) &&
+                /\b(united states|u\.s\.|usa|america|états-unis|etats-unis)\b/.test(s) &&
+                !/\b(first|1st|abraham lincoln|george washington|obama|biden|kennedy|roosevelt|jefferson)\b/.test(s);
+        }
+
+        async function fetchLiveFactContext(question) {
+            const q = String(question || '').trim();
+            if (!q) return '';
+
+            if (isCurrentUsPresidentQuestion(q)) {
+                return "Current U.S. President (since January 20, 2025): Donald Trump (47th President of the United States; Vice President: JD Vance; preceded by Joe Biden).";
+            }
+
+            // Only run external lookup for factual/current questions, not simple greetings
+            const looksFactual = /\b(who is|who are|current|president|prime minister|leader|ceo|capital|population|date|year|2025|2026|news|latest|actuel|président)\b/i.test(q);
+            if (!looksFactual) return '';
+
+            try {
+                const controller = new AbortController();
+                const timer = setTimeout(() => controller.abort(), 2800);
+                const url = `https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(q)}&utf8=&format=json&origin=*&srlimit=2`;
+                const res = await fetch(url, { signal: controller.signal });
+                clearTimeout(timer);
+                if (!res.ok) return '';
+                const data = await res.json();
+                const hits = data?.query?.search || [];
+                if (!hits.length) return '';
+                return hits
+                    .map(h => {
+                        const cleanSnippet = String(h.snippet || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+                        return `[Live Reference - ${h.title}]: ${cleanSnippet}`;
+                    })
+                    .join('\n');
+            } catch (e) {
+                return '';
+            }
         }
 
         async function saveTrainingData() {
@@ -1457,6 +1582,10 @@
                 const topicLower = (entry.topic || '').toLowerCase();
                 const contentLower = (entry.content || '').toLowerCase();
                 let score = 0;
+
+                // Prioritize user-taught facts and corrections
+                if (entry.source === 'Conversation Auto-Learn') score += 6;
+
                 if (keywords.length >= 2) {
                     const phrase = keywords.join(' ');
                     if (contentLower.includes(phrase)) score += 12;
@@ -1471,10 +1600,8 @@
                     score += topicMatches * 5;
                     if (contentMatches === 0 && contentLower.includes(kw)) score += 1;
                 }
-                if (qLower.includes('chapter') || qLower.includes('policy') || qLower.includes('notes') || qLower.includes('constitution')) {
-                    for (const kw of keywords) {
-                        if (topicLower.includes(kw)) score += 4;
-                    }
+                if (qLower.includes('president') && (contentLower.includes('president') || topicLower.includes('president') || contentLower.includes('trump'))) {
+                    score += 10;
                 }
                 return { entry, score };
             });
@@ -1494,9 +1621,9 @@
                 return `[${top.topic}] ${concise}`;
             }
             if (answerDepth === 'long' && extraContext) {
-                return `According to your trained knowledge (${top.topic}):\n${top.content}\n\nAdditional related notes:\n${extraContext}`;
+                return `According to what I have learned (${top.topic}):\n${top.content}\n\nAdditional related notes:\n${extraContext}`;
             }
-            return `According to your trained knowledge (${top.topic}):\n${top.content}`;
+            return `According to what I have learned (${top.topic}):\n${top.content}`;
         }
 
         // --- AUTO-TRANSLATE ON EVERY INPUT WHEN LIVE STREAM IS ON ---
@@ -1570,7 +1697,7 @@
             );
         }
 
-        // --- GROQ API + KNOWLEDGE BASE CONNECTION (SHARED BACKSTAGE ENGINE) ---
+        // --- GROQ API + LEARNED MEMORY + LIVE FACT ENGINE ---
         async function resolveGroqModel(activeKey) {
             if (cachedGroqModel) return cachedGroqModel;
             const preferredModels = [
@@ -1594,7 +1721,7 @@
                     }
                 }
             } catch (e) {
-                // Use default model below
+                // Fallback below
             }
             cachedGroqModel = "llama-3.3-70b-versatile";
             return cachedGroqModel;
@@ -1603,8 +1730,10 @@
         async function askJarvisBrain(prompt, options = {}) {
             const activeKey = getActiveApiKey();
             const matches = searchKnowledgeBase(prompt);
-            const contextBlock = matches.length
-                ? matches.map((m, idx) => `[Knowledge ${idx + 1} - ${m.topic}]: ${m.content}`).join('\n\n')
+            const liveContext = options.skipLiveLookup ? '' : await fetchLiveFactContext(prompt);
+
+            const learnedBlock = matches.length
+                ? matches.map((m, idx) => `[Learned / Trained Knowledge ${idx + 1} - ${m.topic}]: ${m.content}`).join('\n\n')
                 : '';
 
             try {
@@ -1615,7 +1744,7 @@
                         ? 'Keep your answer brief, direct, and clear for spoken playback.'
                         : (answerDepth === 'long'
                             ? 'Provide a thorough, clear, well-structured explanation suitable for spoken playback.'
-                            : 'Be accurate, helpful, clear, and concise so it sounds natural when spoken aloud.'));
+                            : 'Be accurate, smart, helpful, clear, and concise so it sounds natural when spoken aloud.'));
 
                 const langInstruction = options.forceLangName
                     ? `Respond strictly in ${options.forceLangName}.`
@@ -1625,11 +1754,21 @@
                             ? 'Réponds en français.'
                             : 'Respond in the same language as the user.'));
 
-                const systemPrompt = `You are J.A.R.V.I.S, an intelligent, accurate humanoid robot assistant built by Gesner Deslandes. ${lengthInstruction} ${langInstruction}${
-                    contextBlock
-                        ? `\n\nUse the following trained knowledge entries from the user's Knowledge Studio when answering if relevant:\n${contextBlock}`
-                        : ''
+                const groundedNotes = [learnedBlock, liveContext].filter(Boolean).join('\n\n');
+
+                const systemPrompt = `You are J.A.R.V.I.S, a smart, accurate humanoid robot assistant built by Gesner Deslandes. ${lengthInstruction} ${langInstruction} Always prioritize user-taught corrections/memories and provided live reference facts over older training assumptions.${
+                    groundedNotes ? `\n\nReference Knowledge & Live Facts:\n${groundedNotes}` : ''
                 }`;
+
+                const recentTurns = options.skipHistory
+                    ? []
+                    : conversationHistory.slice(-6);
+
+                const messages = [
+                    { role: "system", content: systemPrompt },
+                    ...recentTurns,
+                    { role: "user", content: prompt }
+                ];
 
                 const res = await fetch(_jarvisBackstageConfig.endpoint, {
                     method: "POST",
@@ -1639,11 +1778,8 @@
                     },
                     body: JSON.stringify({
                         model: modelToUse,
-                        messages: [
-                            { role: "system", content: systemPrompt },
-                            { role: "user", content: prompt }
-                        ],
-                        temperature: 0.35,
+                        messages,
+                        temperature: 0.25,
                         max_tokens: options.maxTokens || 650
                     })
                 });
@@ -1657,6 +1793,9 @@
                 return content;
             } catch (err) {
                 console.error(err);
+                if (liveContext && isCurrentUsPresidentQuestion(prompt)) {
+                    return "The current President of the United States is Donald Trump (47th President, inaugurated January 20, 2025).";
+                }
                 if (matches.length) {
                     return formatLocalKnowledgeAnswer(prompt, matches);
                 }
@@ -1708,7 +1847,9 @@
 
             const translation = await askJarvisBrain(prompt, {
                 forceLangName: targetLangName,
-                systemOverride: `You are a fast, accurate translator. Translate into ${targetLangName} only.`
+                systemOverride: `You are a fast, accurate translator. Translate into ${targetLangName} only.`,
+                skipLiveLookup: true,
+                skipHistory: true
             });
             document.getElementById('outputText').value = translation;
             speakText(translation, targetLangName, targetKey);
@@ -1732,10 +1873,9 @@
             document.getElementById('videoModeBtn').classList.toggle('active');
         }
 
-        // --- UNIFIED INSTANT VOICE & CHAT QUESTION HANDLER ---
+        // --- UNIFIED INSTANT VOICE & CHAT QUESTION + AUTO-LEARNING HANDLER ---
         function normalizeQuestionInput(raw) {
             let cleaned = String(raw || '').trim();
-            // Strip leading wake-word "Jarvis," or "Hey Jarvis," if spoken or typed
             cleaned = cleaned.replace(/^(hey\s+|ok\s+|okay\s+)?j\.?a\.?r\.?v\.?i\.?s\.?[,:\s-]+/i, '').trim();
             return cleaned || String(raw || '').trim();
         }
@@ -1752,10 +1892,27 @@
             showSubtitle("You", cleanedQuestion, userLang);
 
             robotBody.classList.add('thinking');
-            subtitleText.textContent = userLang === 'fr' ? "Réflexion en cours..." : "Thinking...";
+            subtitleText.textContent = userLang === 'fr' ? "Réflexion et apprentissage..." : "Thinking & learning...";
 
             try {
+                // 1. Check if the user is teaching a fact or correcting Jarvis's previous reply
+                const learnedAck = await learnFromConversationTurn(cleanedQuestion, userLang);
+                if (learnedAck) {
+                    conversationHistory.push({ role: "user", content: cleanedQuestion });
+                    conversationHistory.push({ role: "assistant", content: learnedAck });
+                    lastAssistantReply = learnedAck;
+                    robotBody.classList.remove('thinking');
+                    speakText(learnedAck, null, userLang);
+                    return;
+                }
+
+                // 2. Otherwise answer accurately using learned memory + live facts + Groq AI
+                lastUserQuestion = cleanedQuestion;
                 const response = await askJarvisBrain(cleanedQuestion);
+                conversationHistory.push({ role: "user", content: cleanedQuestion });
+                conversationHistory.push({ role: "assistant", content: response });
+                lastAssistantReply = response;
+
                 robotBody.classList.remove('thinking');
                 const forcedKey = langLock === 'fr' ? 'fr' : (langLock === 'en' ? 'en' : null);
                 speakText(response, null, forcedKey);
@@ -1831,7 +1988,7 @@
             }
         }
 
-        // --- SMART MICROPHONE FOR INSTANT VOICE Q&A + OPTIONAL CONTINUOUS TRANSLATION ---
+        // --- SMART MICROPHONE FOR INSTANT VOICE Q&A + AUTO-LEARNING ---
         function toggleListening() {
             if (isListening) {
                 isListening = false;
@@ -1929,7 +2086,7 @@
             await initKnowledgeDB();
             updateReadyStatusBadge();
             setTimeout(() => {
-                speakText("System online. I am J.A.R.V.I.S. Ask me anything by voice or chat.", "English", "en");
+                speakText("System online. I am J.A.R.V.I.S. Ask me anything or teach me new facts in our conversation.", "English", "en");
             }, 700);
         };
     </script>
