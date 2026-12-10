@@ -127,6 +127,23 @@
             border-color: var(--cyan);
             color: var(--cyan);
         }
+        .hud-btn.voicebuds-btn {
+            border-color: rgba(56, 189, 248, 0.75);
+            color: #7dd3fc;
+        }
+        .hud-btn.voicebuds-btn.gated {
+            border-color: rgba(255, 199, 44, 0.85);
+            color: #fde047;
+        }
+        .hud-btn.stop-btn {
+            border-color: rgba(248, 113, 113, 0.85);
+            color: #fca5a5;
+            background: rgba(127, 29, 29, 0.45);
+        }
+        .hud-btn.stop-btn:hover {
+            background: rgba(185, 28, 28, 0.75);
+            color: #ffffff;
+        }
         .hud-btn.transcriber-btn {
             border-color: rgba(0, 229, 255, 0.65);
             color: #67e8f9;
@@ -559,15 +576,17 @@
         <div class="top-left-stack">
             <div class="status-badge" id="statusBadge">
                 <span class="status-dot" id="statusDot"></span>
-                <span id="statusText">J.A.R.V.I.S. · LIVE FACT + AUTO-LEARN</span>
+                <span id="statusText">J.A.R.V.I.S. · SUBTLE VOICEBUDS + LIVE AI</span>
             </div>
             <div class="hud-actions">
-                <button class="hud-btn settings-btn" onclick="openSettingsModal()">⚙️ API Settings</button>
-                <button class="hud-btn" id="langLockBtn" onclick="cycleLangLock()">🌐 Auto EN/FR</button>
-                <button class="hud-btn" id="depthBtn" onclick="cycleAnswerDepth()">📚 Auto Length</button>
-                <button class="hud-btn transcriber-btn" id="transcriberBtn" onclick="openTranscriberModal()">🎙️ AI Voice &amp; Transcriber</button>
-                <button class="hud-btn train-btn" id="trainBtn" onclick="openTrainingModal()">📚 Train Jarvis (0)</button>
-                <button class="hud-btn" id="videoModeBtn" onclick="toggleVideoMode()">🎬 Vidéo Mode</button>
+                <button type="button" class="hud-btn settings-btn" onclick="openSettingsModal()">⚙️ API Settings</button>
+                <button type="button" class="hud-btn voicebuds-btn gated" id="voicebudsBtn" onclick="cycleVoicebudsMode()" title="Subtle Voicebuds: filters crowd/background noise & suppresses echo">🎧 Voicebuds: Crowd Shield</button>
+                <button type="button" class="hud-btn stop-btn" id="stopSpeechBtn" onclick="stopJarvisSpeech('Stopped by user.')" title="Stop Jarvis speaking immediately">⏹ Stop</button>
+                <button type="button" class="hud-btn" id="langLockBtn" onclick="cycleLangLock()">🌐 Auto EN/FR</button>
+                <button type="button" class="hud-btn" id="depthBtn" onclick="cycleAnswerDepth()">📚 Auto Length</button>
+                <button type="button" class="hud-btn transcriber-btn" id="transcriberBtn" onclick="openTranscriberModal()">🎙️ AI Voice &amp; Transcriber</button>
+                <button type="button" class="hud-btn train-btn" id="trainBtn" onclick="openTrainingModal()">📚 Train Jarvis (0)</button>
+                <button type="button" class="hud-btn" id="videoModeBtn" onclick="toggleVideoMode()">🎬 Vidéo Mode</button>
             </div>
             <div class="memory-toast" id="memoryToast"></div>
         </div>
@@ -582,7 +601,7 @@
 
     <div class="stage">
         <div class="robot-wrap" id="robotWrap">
-            <!-- DETAILED ARTICULATED HUMANOID ROBOT SVG MATCHING REFERENCE PHOTO -->
+            <!-- DETAILED ARTICULATED HUMANOID ROBOT SVG -->
             <svg id="robotBody" class="robot-svg" viewBox="0 0 240 500" xmlns="http://www.w3.org/2000/svg">
                 <defs>
                     <linearGradient id="goldBody" x1="0" y1="0" x2="1" y2="1">
@@ -734,7 +753,7 @@
             <!-- "G" Above Microphone Functionality on Jarvis's Chest -->
             <div class="chest-g-badge" id="chestGBadge" aria-label="G">G</div>
             <!-- Microphone Button Centered Inside Chest Reactor -->
-            <button type="button" class="chest-mic" id="chestMic" onclick="toggleListening()" title="Speak to J.A.R.V.I.S." aria-label="Speak to J.A.R.V.I.S.">🎤</button>
+            <button type="button" class="chest-mic" id="chestMic" onclick="toggleListening()" title="Speak to J.A.R.V.I.S. (Subtle Voicebuds Active)" aria-label="Speak to J.A.R.V.I.S.">🎤</button>
         </div>
     </div>
 
@@ -746,7 +765,7 @@
 
     <!-- Chat Bar -->
     <div class="chat-bar" id="chatBar">
-        <input type="text" id="chatInput" placeholder="Ask a question or teach Jarvis (e.g. 'Remember that...')..." onkeypress="handleChatKeyPress(event)">
+        <input type="text" id="chatInput" placeholder="Ask a question, say 'stop', or teach Jarvis (e.g. 'Remember that...')..." onkeypress="handleChatKeyPress(event)">
         <button type="button" id="askChatBtn" onclick="sendChatMessage()">Ask</button>
     </div>
 
@@ -847,7 +866,7 @@
             </div>
             <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px;">
                 <button type="button" class="go-btn" style="width: auto; flex: 1;" onclick="readOutputAloud()">🔊 Read Output Aloud</button>
-                <button type="button" class="train-danger-btn" style="flex: 1;" onclick="window.speechSynthesis.cancel()">⏹ Stop Voice</button>
+                <button type="button" class="train-danger-btn" style="flex: 1;" onclick="stopJarvisSpeech('Stopped.')">⏹ Stop Voice</button>
                 <button type="button" class="train-save-btn" style="flex: 2;" onclick="translateAndSpeak()">🌐 Translate &amp; Speak Live</button>
             </div>
             <div style="margin-top: 15px;">
@@ -882,6 +901,14 @@
         let db = null;
         let availableVoices = [];
         let isBusyAnswering = false;
+        let activeRequestController = null;
+
+        // Speech & Interrupt State
+        let speechGenerationId = 0;
+        let chunkTimerId = null;
+        let isJarvisSpeaking = false;
+        let jarvisLastSpokenNormalized = "";
+        let jarvisSpeechStartedAt = 0;
 
         const robotBody = document.getElementById('robotBody');
         const chestMic = document.getElementById('chestMic');
@@ -894,6 +921,270 @@
         const sourceText = document.getElementById('sourceText');
         const memoryToast = document.getElementById('memoryToast');
 
+        // =========================================================================
+        // SUBTLE VOICEBUDS ENGINE (Background Crowd Noise Gate + Voice-Band Focus)
+        // =========================================================================
+        const SubtleVoicebuds = (() => {
+            // Modes: 'crowd' (strictest for noisy rooms), 'balanced' (default), 'sensitive'
+            const MODES = ['crowd', 'balanced', 'sensitive'];
+            let modeIndex = 0; // Start in 'crowd' shield so noisy rooms don't trigger false text
+            let audioCtx = null;
+            let analyser = null;
+            let micStream = null;
+            let freqData = null;
+            let noiseFloor = 18;
+            let lastVoiceSignalAt = 0;
+            let isVoiceGateOpen = false;
+            let monitorRafId = null;
+
+            const MODE_CONFIG = {
+                crowd:     { label: '🎧 Voicebuds: Crowd Shield', minVoiceRatio: 1.55, minEnergy: 36, minWords: 2, holdMs: 420 },
+                balanced:  { label: '🎧 Voicebuds: Balanced',     minVoiceRatio: 1.38, minEnergy: 27, minWords: 1, holdMs: 360 },
+                sensitive: { label: '🎧 Voicebuds: Sensitive',    minVoiceRatio: 1.22, minEnergy: 20, minWords: 1, holdMs: 300 }
+            };
+
+            function getMode() {
+                return MODES[modeIndex];
+            }
+
+            function getConfig() {
+                return MODE_CONFIG[getMode()];
+            }
+
+            function syncButtonUI() {
+                const btn = document.getElementById('voicebudsBtn');
+                if (!btn) return;
+                const cfg = getConfig();
+                btn.textContent = cfg.label;
+                btn.classList.toggle('gated', getMode() === 'crowd');
+            }
+
+            function cycleMode() {
+                modeIndex = (modeIndex + 1) % MODES.length;
+                syncButtonUI();
+                const cfg = getConfig();
+                showMemoryToast(`${cfg.label} active`);
+            }
+
+            async function ensureAudioMonitor() {
+                if (audioCtx && analyser && micStream) {
+                    if (audioCtx.state === 'suspended') {
+                        try { await audioCtx.resume(); } catch (e) {}
+                    }
+                    return true;
+                }
+                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                    return false;
+                }
+                try {
+                    micStream = await navigator.mediaDevices.getUserMedia({
+                        audio: {
+                            echoCancellation: true,
+                            noiseSuppression: true,
+                            autoGainControl: true
+                        }
+                    });
+                    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                    audioCtx = new AudioContextClass();
+                    const source = audioCtx.createMediaStreamSource(micStream);
+
+                    // Bandpass filter focusing on human speech frequencies (~250Hz - 3400Hz)
+                    const highpass = audioCtx.createBiquadFilter();
+                    highpass.type = 'highpass';
+                    highpass.frequency.value = 240;
+
+                    const lowpass = audioCtx.createBiquadFilter();
+                    lowpass.type = 'lowpass';
+                    lowpass.frequency.value = 3400;
+
+                    analyser = audioCtx.createAnalyser();
+                    analyser.fftSize = 512;
+                    analyser.smoothingTimeConstant = 0.72;
+                    freqData = new Uint8Array(analyser.frequencyBinCount);
+
+                    source.connect(highpass);
+                    highpass.connect(lowpass);
+                    lowpass.connect(analyser);
+
+                    startLoop();
+                    return true;
+                } catch (err) {
+                    // Fallback gracefully if getUserMedia isn't separately granted or unavailable
+                    return false;
+                }
+            }
+
+            function startLoop() {
+                if (monitorRafId) cancelAnimationFrame(monitorRafId);
+                const tick = () => {
+                    if (analyser && freqData) {
+                        analyser.getByteFrequencyData(freqData);
+                        // Focus on speech bins (roughly index 4 to 75 on 512 FFT @ 44.1-48kHz)
+                        let sum = 0;
+                        const startBin = 4;
+                        const endBin = Math.min(75, freqData.length - 1);
+                        const count = Math.max(1, endBin - startBin + 1);
+                        for (let i = startBin; i <= endBin; i++) {
+                            sum += freqData[i];
+                        }
+                        const voiceEnergy = sum / count;
+                        const cfg = getConfig();
+
+                        // If Jarvis is speaking, raise threshold to reject speaker echo
+                        const echoMultiplier = isJarvisSpeaking ? 1.65 : 1.0;
+                        const effectiveMinEnergy = cfg.minEnergy * echoMultiplier;
+
+                        const isClearSpeech =
+                            voiceEnergy >= effectiveMinEnergy &&
+                            voiceEnergy >= noiseFloor * cfg.minVoiceRatio * (isJarvisSpeaking ? 1.25 : 1.0);
+
+                        const now = performance.now();
+                        if (isClearSpeech) {
+                            lastVoiceSignalAt = now;
+                            isVoiceGateOpen = true;
+                        } else {
+                            // Slowly adapt noise floor when quiet / background room murmur
+                            if (voiceEnergy < noiseFloor * 1.25) {
+                                noiseFloor = noiseFloor * 0.96 + voiceEnergy * 0.04;
+                            }
+                            if (now - lastVoiceSignalAt > cfg.holdMs) {
+                                isVoiceGateOpen = false;
+                            }
+                        }
+                    }
+                    monitorRafId = requestAnimationFrame(tick);
+                };
+                monitorRafId = requestAnimationFrame(tick);
+            }
+
+            function normalizeForEchoCheck(str) {
+                return String(str || '')
+                    .toLowerCase()
+                    .replace(/[^\p{L}\p{N}\s]/gu, ' ')
+                    .replace(/\s+/g, ' ')
+                    .trim();
+            }
+
+            function looksLikeJarvisEcho(transcript) {
+                if (!isJarvisSpeaking && (performance.now() - jarvisSpeechStartedAt > 1200)) {
+                    return false;
+                }
+                const normT = normalizeForEchoCheck(transcript);
+                const normS = normalizeForEchoCheck(jarvisLastSpokenNormalized);
+                if (!normT || !normS) return false;
+                // Allow explicit stop commands even while Jarvis is speaking
+                if (isExplicitStopCommand(transcript)) return false;
+                // If transcript is contained inside or heavily overlaps what Jarvis just said, treat as acoustic echo
+                if (normT.length >= 6 && normS.includes(normT)) return true;
+                const tWords = normT.split(' ').filter(w => w.length > 2);
+                if (tWords.length >= 2) {
+                    const overlap = tWords.filter(w => normS.includes(w)).length;
+                    if (overlap / tWords.length >= 0.75) return true;
+                }
+                return false;
+            }
+
+            function shouldAcceptTranscript(transcript, { isFinal = true, allowInterrupt = false } = {}) {
+                const cleaned = String(transcript || '').trim();
+                if (!cleaned) return false;
+
+                // Always allow explicit stop/next-question commands when user speaks them clearly
+                if (isExplicitStopCommand(cleaned)) {
+                    return true;
+                }
+
+                // Filter out self-echo when Jarvis is speaking
+                if (looksLikeJarvisEcho(cleaned)) {
+                    return false;
+                }
+
+                // If Web Audio monitor is active, check voice gate
+                if (analyser && freqData) {
+                    const cfg = getConfig();
+                    const words = cleaned.split(/\s+/).filter(Boolean);
+                    // When Jarvis is speaking, require a clear voice gate + slightly stronger utterance to interrupt with a new topic
+                    if (isJarvisSpeaking && allowInterrupt) {
+                        if (!isVoiceGateOpen || words.length < 2) return false;
+                        return true;
+                    }
+                    if (isFinal && words.length < cfg.minWords && !isVoiceGateOpen) {
+                        return false;
+                    }
+                    if (!isVoiceGateOpen && !isFinal) {
+                        return false;
+                    }
+                }
+
+                return true;
+            }
+
+            return {
+                getMode,
+                cycleMode,
+                syncButtonUI,
+                ensureAudioMonitor,
+                shouldAcceptTranscript
+            };
+        })();
+
+        // =========================================================================
+        // STOP & MOVE-TO-NEXT-QUESTION INTERRUPT CONTROLLER
+        // =========================================================================
+        function isExplicitStopCommand(text) {
+            const t = String(text || '').trim().toLowerCase();
+            if (!t) return false;
+            return /^(?:stop|stop\s+(?:the\s+)?story|stop\s+talking|stop\s+speaking|stop\s+it|be\s+quiet|shut\s+up|enough|that's\s+enough|thats\s+enough|too\s+long|stop\s+the\s+story\s+please|move\s+(?:on\s+)?to\s+(?:the\s+)?next\s+question|next\s+question|skip\s+(?:the\s+)?story|stop\s+and\s+move\s+to\s+(?:the\s+)?next\s+question|arrête|stoppe|assez|trop\s+long|passe\s+(?:à\s+la\s+|au\s+)?question\s+suivante|question\s+suivante)[.!?\s]*$/i.test(t);
+        }
+
+        function extractTrailingQuestionAfterStop(text) {
+            const raw = String(text || '').trim();
+            // Handles e.g. "Stop the story, let's move to the next question: what is gravity?"
+            // or "Stop! What is 25 times 4?"
+            const splitMatch = raw.match(/^(?:stop(?:\s+(?:the\s+)?story|\s+talking|\s+it)?|enough|too\s+long|move\s+(?:on\s+)?to\s+(?:the\s+)?next\s+question|next\s+question|arrête|stoppe|passe\s+à\s+la\s+question\s+suivante)[,.:;!?\s-]+(.+)$/i);
+            if (!splitMatch || !splitMatch[1]) return null;
+            const remainder = splitMatch[1].trim();
+            // Ignore filler phrases like "let's move to another question" or "let's move to the next question"
+            if (/^(?:let'?s\s+)?move\s+(?:on\s+)?to\s+(?:another|the\s+next)\s+question[.!?]*$/i.test(remainder)) {
+                return null;
+            }
+            return remainder.length >= 2 ? remainder : null;
+        }
+
+        function stopJarvisSpeech(statusNotice = null) {
+            speechGenerationId += 1;
+            if (chunkTimerId) {
+                clearTimeout(chunkTimerId);
+                chunkTimerId = null;
+            }
+            if (activeRequestController) {
+                try { activeRequestController.abort(); } catch (e) {}
+                activeRequestController = null;
+            }
+            isBusyAnswering = false;
+            isJarvisSpeaking = false;
+
+            if ('speechSynthesis' in window) {
+                try { window.speechSynthesis.cancel(); } catch (e) {}
+            }
+
+            robotBody.classList.remove('speaking');
+            robotBody.classList.remove('thinking');
+
+            const askBtn = document.getElementById('askChatBtn');
+            if (askBtn) askBtn.disabled = false;
+
+            if (statusNotice) {
+                const langKey = langLock === 'fr' ? 'fr' : 'en';
+                showSubtitle("J.A.R.V.I.S", statusNotice, langKey);
+                setTimeout(() => {
+                    if (!isJarvisSpeaking && !isBusyAnswering) {
+                        subtitle.classList.remove('show');
+                    }
+                }, 2400);
+            }
+            updateReadyStatusBadge();
+        }
+
         function getActiveApiKey() {
             return customApiKey || _jarvisBackstageConfig.getDefaultKey();
         }
@@ -903,7 +1194,7 @@
             if (knowledgeEntries.length > 0) {
                 statusText.textContent = `J.A.R.V.I.S. · LEARNED + LIVE AI (${knowledgeEntries.length})`;
             } else {
-                statusText.textContent = "J.A.R.V.I.S. · LIVE FACT + AUTO-LEARN";
+                statusText.textContent = "J.A.R.V.I.S. · SUBTLE VOICEBUDS + LIVE AI";
             }
         }
 
@@ -977,7 +1268,7 @@
             weightWords({
                 el: 2, los: 2, las: 2, una: 1.5, por: 1.5, para: 2, con: 1.5, del: 2,
                 al: 1.5, es: 2, son: 2, está: 2.5, están: 2.5, derechos: 2.5,
-                deberes: 2.5, república: 2.5, constitución: 2, gracias: 2, hola: 2,
+                deberes: 2, república: 2.5, constitución: 2, gracias: 2, hola: 2,
                 cómo: 2, porqué: 2, yo: 1.5, nosotros: 2, ellos: 2, ellas: 2
             }, 'es');
             weightWords({
@@ -1282,7 +1573,6 @@
             let topicLabel = "Learned in Conversation";
 
             if (correction && lastUserQuestion) {
-                // Extract the corrected value if user wrote e.g. "No, that's not accurate, it is Donald Trump"
                 const afterCommaMatch = raw.match(/(?:no+|nope|wrong|not accurate|incorrect|actually|correction|non|faux)[,:\s-]+(?:that(?:'s| is)\s+(?:not\s+accurate|wrong|incorrect)[,:\s-]+)?(?:it(?:'s| is)|the\s+\w+(?:\s+\w+)*\s+is|c'est|il est)?\s*(.+)$/i);
                 const correctedPart = afterCommaMatch && afterCommaMatch[1] ? afterCommaMatch[1].trim() : raw;
                 factToStore = `Regarding "${lastUserQuestion}": ${correctedPart}`;
@@ -1291,7 +1581,6 @@
                 topicLabel = "Learned Fact";
             }
 
-            // Replace any prior learned entry with a very similar topic so updated facts overwrite stale ones
             const topicKeyWords = extractKeywords(topicLabel);
             if (topicKeyWords.length > 0) {
                 const staleIds = knowledgeEntries
@@ -1341,7 +1630,6 @@
                 return "Current U.S. President (since January 20, 2025): Donald Trump (47th President of the United States; Vice President: JD Vance; preceded by Joe Biden).";
             }
 
-            // Only run external lookup for factual/current questions, not simple greetings
             const looksFactual = /\b(who is|who are|current|president|prime minister|leader|ceo|capital|population|date|year|2025|2026|news|latest|actuel|président)\b/i.test(q);
             if (!looksFactual) return '';
 
@@ -1583,7 +1871,6 @@
                 const contentLower = (entry.content || '').toLowerCase();
                 let score = 0;
 
-                // Prioritize user-taught facts and corrections
                 if (entry.source === 'Conversation Auto-Learn') score += 6;
 
                 if (keywords.length >= 2) {
@@ -1647,7 +1934,7 @@
             } else {
                 pill.className = 'live-toggle-pill off';
                 pill.textContent = '🔴 Live Translation Stream: OFF (Q&A Voice Active)';
-                if (isListening) statusText.textContent = "J.A.R.V.I.S. · LISTENING TO YOUR QUESTION...";
+                if (isListening) statusText.textContent = "J.A.R.V.I.S. · VOICEBUDS LISTENING...";
             }
         }
 
@@ -1698,7 +1985,7 @@
         }
 
         // --- GROQ API + LEARNED MEMORY + LIVE FACT ENGINE ---
-        async function resolveGroqModel(activeKey) {
+        async function resolveGroqModel(activeKey, signal = null) {
             if (cachedGroqModel) return cachedGroqModel;
             const preferredModels = [
                 "llama-3.3-70b-versatile",
@@ -1709,7 +1996,8 @@
             ];
             try {
                 const modelsRes = await fetch(_jarvisBackstageConfig.modelsEndpoint, {
-                    headers: { "Authorization": `Bearer ${activeKey}` }
+                    headers: { "Authorization": `Bearer ${activeKey}` },
+                    signal
                 });
                 if (modelsRes.ok) {
                     const modelsData = await modelsRes.json();
@@ -1736,8 +2024,11 @@
                 ? matches.map((m, idx) => `[Learned / Trained Knowledge ${idx + 1} - ${m.topic}]: ${m.content}`).join('\n\n')
                 : '';
 
+            const controller = new AbortController();
+            activeRequestController = controller;
+
             try {
-                const modelToUse = await resolveGroqModel(activeKey);
+                const modelToUse = await resolveGroqModel(activeKey, controller.signal);
                 const lengthInstruction = options.systemOverride
                     ? options.systemOverride
                     : (answerDepth === 'short'
@@ -1781,7 +2072,8 @@
                         messages,
                         temperature: 0.25,
                         max_tokens: options.maxTokens || 650
-                    })
+                    }),
+                    signal: controller.signal
                 });
                 if (!res.ok) {
                     const errText = await res.text().catch(() => '');
@@ -1792,6 +2084,9 @@
                 if (!content) throw new Error("Empty response from AI.");
                 return content;
             } catch (err) {
+                if (err && err.name === 'AbortError') {
+                    return null;
+                }
                 console.error(err);
                 if (liveContext && isCurrentUsPresidentQuestion(prompt)) {
                     return "The current President of the United States is Donald Trump (47th President, inaugurated January 20, 2025).";
@@ -1800,6 +2095,10 @@
                     return formatLocalKnowledgeAnswer(prompt, matches);
                 }
                 return `I had trouble reaching the neural engine (${err.message}). Please try again or check your API settings.`;
+            } finally {
+                if (activeRequestController === controller) {
+                    activeRequestController = null;
+                }
             }
         }
 
@@ -1851,11 +2150,15 @@
                 skipLiveLookup: true,
                 skipHistory: true
             });
+            if (!translation) return;
             document.getElementById('outputText').value = translation;
             speakText(translation, targetLangName, targetKey);
         }
 
         // --- ORIGINAL UI LOGIC ---
+        function cycleVoicebudsMode() {
+            SubtleVoicebuds.cycleMode();
+        }
         function cycleLangLock() {
             const btn = document.getElementById('langLockBtn');
             if (langLock === 'auto') { langLock = 'en'; btn.textContent = '🌐 EN Only'; }
@@ -1873,32 +2176,48 @@
             document.getElementById('videoModeBtn').classList.toggle('active');
         }
 
-        // --- UNIFIED INSTANT VOICE & CHAT QUESTION + AUTO-LEARNING HANDLER ---
+        // --- UNIFIED INSTANT VOICE & CHAT QUESTION + INTERRUPT + AUTO-LEARNING HANDLER ---
         function normalizeQuestionInput(raw) {
             let cleaned = String(raw || '').trim();
             cleaned = cleaned.replace(/^(hey\s+|ok\s+|okay\s+)?j\.?a\.?r\.?v\.?i\.?s\.?[,:\s-]+/i, '').trim();
             return cleaned || String(raw || '').trim();
         }
 
-        async function submitQuestionAndSpeak(rawText) {
+        async function submitQuestionAndSpeak(rawText, { fromInterrupt = false } = {}) {
             const cleanedQuestion = normalizeQuestionInput(rawText);
-            if (!cleanedQuestion || isBusyAnswering) return;
+            if (!cleanedQuestion) return;
 
+            const userLang = langLock === 'fr' ? 'fr' : (langLock === 'en' ? 'en' : detectTextLanguage(cleanedQuestion));
+
+            // 1. Check if user asked to stop (e.g., "stop the story", "move to the next question")
+            if (isExplicitStopCommand(cleanedQuestion)) {
+                stopJarvisSpeech(userLang === 'fr' ? "D'accord, j'arrête. Quelle est la question suivante ?" : "Stopped. Ready for your next question.");
+                return;
+            }
+
+            const trailingQuestion = extractTrailingQuestionAfterStop(cleanedQuestion);
+            const effectiveQuestion = trailingQuestion || cleanedQuestion;
+
+            // 2. Immediately cancel any active speech or in-flight request so old story never continues
+            if (isJarvisSpeaking || isBusyAnswering || fromInterrupt || trailingQuestion) {
+                stopJarvisSpeech();
+            }
+
+            const turnGenId = ++speechGenerationId;
             isBusyAnswering = true;
             const askBtn = document.getElementById('askChatBtn');
             if (askBtn) askBtn.disabled = true;
 
-            const userLang = langLock === 'fr' ? 'fr' : (langLock === 'en' ? 'en' : detectTextLanguage(cleanedQuestion));
-            showSubtitle("You", cleanedQuestion, userLang);
-
+            showSubtitle("You", effectiveQuestion, userLang);
             robotBody.classList.add('thinking');
             subtitleText.textContent = userLang === 'fr' ? "Réflexion et apprentissage..." : "Thinking & learning...";
 
             try {
-                // 1. Check if the user is teaching a fact or correcting Jarvis's previous reply
-                const learnedAck = await learnFromConversationTurn(cleanedQuestion, userLang);
+                // 3. Check if the user is teaching a fact or correcting Jarvis's previous reply
+                const learnedAck = await learnFromConversationTurn(effectiveQuestion, userLang);
+                if (turnGenId !== speechGenerationId) return;
                 if (learnedAck) {
-                    conversationHistory.push({ role: "user", content: cleanedQuestion });
+                    conversationHistory.push({ role: "user", content: effectiveQuestion });
                     conversationHistory.push({ role: "assistant", content: learnedAck });
                     lastAssistantReply = learnedAck;
                     robotBody.classList.remove('thinking');
@@ -1906,10 +2225,12 @@
                     return;
                 }
 
-                // 2. Otherwise answer accurately using learned memory + live facts + Groq AI
-                lastUserQuestion = cleanedQuestion;
-                const response = await askJarvisBrain(cleanedQuestion);
-                conversationHistory.push({ role: "user", content: cleanedQuestion });
+                // 4. Otherwise answer accurately using learned memory + live facts + Groq AI
+                lastUserQuestion = effectiveQuestion;
+                const response = await askJarvisBrain(effectiveQuestion);
+                if (turnGenId !== speechGenerationId || !response) return;
+
+                conversationHistory.push({ role: "user", content: effectiveQuestion });
                 conversationHistory.push({ role: "assistant", content: response });
                 lastAssistantReply = response;
 
@@ -1917,8 +2238,10 @@
                 const forcedKey = langLock === 'fr' ? 'fr' : (langLock === 'en' ? 'en' : null);
                 speakText(response, null, forcedKey);
             } finally {
-                isBusyAnswering = false;
-                if (askBtn) askBtn.disabled = false;
+                if (turnGenId === speechGenerationId) {
+                    isBusyAnswering = false;
+                    if (askBtn) askBtn.disabled = false;
+                }
             }
         }
 
@@ -1944,23 +2267,54 @@
             subtitleText.textContent = text;
         }
 
-        // --- AUTOMATIC MULTI-LANGUAGE SPEECH SYNTHESIS (EN, FR, ES, PT, ZH) ---
+        // --- AUTOMATIC MULTI-LANGUAGE SPEECH SYNTHESIS (EN, FR, ES, PT, ZH) WITH STOP CONTROL ---
         function speakText(text, langName = null, forcedLangKey = null) {
-            const detectedKey = forcedLangKey || mapLangSelectionToKey(langName) || detectTextLanguage(text);
+            const myGen = ++speechGenerationId;
+            if (chunkTimerId) {
+                clearTimeout(chunkTimerId);
+                chunkTimerId = null;
+            }
+            if ('speechSynthesis' in window) {
+                try { window.speechSynthesis.cancel(); } catch (e) {}
+            }
+
+            const cleanText = String(text || '').trim();
+            if (!cleanText) {
+                isJarvisSpeaking = false;
+                robotBody.classList.remove('speaking');
+                return;
+            }
+
+            const detectedKey = forcedLangKey || mapLangSelectionToKey(langName) || detectTextLanguage(cleanText);
             const meta = LANG_META[detectedKey] || LANG_META.en;
-            showSubtitle("J.A.R.V.I.S", text, detectedKey);
+            isJarvisSpeaking = true;
+            jarvisLastSpokenNormalized = cleanText;
+            jarvisSpeechStartedAt = performance.now();
+
+            showSubtitle("J.A.R.V.I.S", cleanText, detectedKey);
+            robotBody.classList.remove('thinking');
             robotBody.classList.add('speaking');
 
             if ('speechSynthesis' in window) {
-                window.speechSynthesis.cancel();
-                const cleanText = String(text || '').trim();
                 const chunks = cleanText.match(/[^.!?。！？\n]+[.!?。！？\n]*|[^.!?。！？\n]+$/g) || [cleanText];
                 const chosenVoice = pickNativeVoice(meta.code);
                 let idx = 0;
+
+                const finishSpeaking = () => {
+                    if (myGen !== speechGenerationId) return;
+                    isJarvisSpeaking = false;
+                    robotBody.classList.remove('speaking');
+                    chunkTimerId = setTimeout(() => {
+                        if (myGen === speechGenerationId && !isJarvisSpeaking && !isBusyAnswering) {
+                            subtitle.classList.remove('show');
+                        }
+                    }, 4500);
+                };
+
                 const speakNextChunk = () => {
+                    if (myGen !== speechGenerationId) return;
                     if (idx >= chunks.length) {
-                        robotBody.classList.remove('speaking');
-                        setTimeout(() => subtitle.classList.remove('show'), 4500);
+                        finishSpeaking();
                         return;
                     }
                     const part = chunks[idx++].trim();
@@ -1975,21 +2329,28 @@
                     }
                     utterance.rate = detectedKey === 'zh' ? 1.12 : 1.18;
                     utterance.pitch = 0.96;
-                    utterance.onend = speakNextChunk;
-                    utterance.onerror = speakNextChunk;
+                    utterance.onend = () => {
+                        if (myGen === speechGenerationId) speakNextChunk();
+                    };
+                    utterance.onerror = () => {
+                        if (myGen === speechGenerationId) speakNextChunk();
+                    };
                     window.speechSynthesis.speak(utterance);
                 };
+
                 speakNextChunk();
             } else {
-                setTimeout(() => {
+                chunkTimerId = setTimeout(() => {
+                    if (myGen !== speechGenerationId) return;
+                    isJarvisSpeaking = false;
                     robotBody.classList.remove('speaking');
                     subtitle.classList.remove('show');
                 }, 4000);
             }
         }
 
-        // --- SMART MICROPHONE FOR INSTANT VOICE Q&A + AUTO-LEARNING ---
-        function toggleListening() {
+        // --- SUBTLE VOICEBUDS MICROPHONE FOR INSTANT VOICE Q&A, INTERRUPT & AUTO-LEARNING ---
+        async function toggleListening() {
             if (isListening) {
                 isListening = false;
                 if (recognition) {
@@ -2001,6 +2362,8 @@
                 return;
             }
             if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+                await SubtleVoicebuds.ensureAudioMonitor();
+
                 const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
                 recognition = new SpeechRecognition();
                 recognition.continuous = true;
@@ -2014,7 +2377,7 @@
                     if (continuousLiveStream) {
                         statusText.textContent = "J.A.R.V.I.S. · LIVE TRANSLATING...";
                     } else {
-                        statusText.textContent = "J.A.R.V.I.S. · LISTENING TO YOUR VOICE...";
+                        statusText.textContent = "J.A.R.V.I.S. · VOICEBUDS ACTIVE...";
                     }
                 };
 
@@ -2029,13 +2392,20 @@
                         }
                     }
 
+                    // Immediate barge-in check on interim or final speech while Jarvis is speaking
+                    const candidateSpeech = (finalTranscript || interimTranscript).trim();
+                    if (isJarvisSpeaking && candidateSpeech && isExplicitStopCommand(candidateSpeech)) {
+                        stopJarvisSpeech(langLock === 'fr' ? "D'accord, j'arrête." : "Stopped.");
+                        return;
+                    }
+
                     if (continuousLiveStream) {
-                        if (interimTranscript) {
+                        if (interimTranscript && SubtleVoicebuds.shouldAcceptTranscript(interimTranscript, { isFinal: false })) {
                             let baseText = sourceText.value.replace(/\s*\[\[.*?\]\]$/, '');
                             sourceText.value = baseText + (baseText ? ' ' : '') + `[[${interimTranscript}]]`;
                             sourceText.scrollTop = sourceText.scrollHeight;
                         }
-                        if (finalTranscript) {
+                        if (finalTranscript && SubtleVoicebuds.shouldAcceptTranscript(finalTranscript, { isFinal: true })) {
                             let baseText = sourceText.value.replace(/\s*\[\[.*?\]\]$/, '');
                             sourceText.value = baseText + (baseText ? ' ' : '') + finalTranscript;
                             sourceText.scrollTop = sourceText.scrollHeight;
@@ -2044,12 +2414,17 @@
                         }
                     } else {
                         if (interimTranscript && !finalTranscript) {
-                            showSubtitle("You (Listening...)", interimTranscript, detectTextLanguage(interimTranscript));
+                            if (SubtleVoicebuds.shouldAcceptTranscript(interimTranscript, { isFinal: false, allowInterrupt: isJarvisSpeaking })) {
+                                showSubtitle("You (Voicebuds...)", interimTranscript, detectTextLanguage(interimTranscript));
+                            }
                         }
                         if (finalTranscript && finalTranscript.trim()) {
                             const spokenQuestion = finalTranscript.trim();
+                            if (!SubtleVoicebuds.shouldAcceptTranscript(spokenQuestion, { isFinal: true, allowInterrupt: isJarvisSpeaking })) {
+                                return;
+                            }
                             chatInput.value = spokenQuestion;
-                            await submitQuestionAndSpeak(spokenQuestion);
+                            await submitQuestionAndSpeak(spokenQuestion, { fromInterrupt: isJarvisSpeaking });
                         }
                     }
                 };
@@ -2082,11 +2457,12 @@
 
         // --- INITIALIZATION ---
         window.onload = async () => {
+            SubtleVoicebuds.syncButtonUI();
             refreshVoices();
             await initKnowledgeDB();
             updateReadyStatusBadge();
             setTimeout(() => {
-                speakText("System online. I am J.A.R.V.I.S. Ask me anything or teach me new facts in our conversation.", "English", "en");
+                speakText("System online. I am J.A.R.V.I.S. with Subtle Voicebuds active. Ask me anything or say stop anytime.", "English", "en");
             }, 700);
         };
     </script>
